@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -547,4 +548,51 @@ func TestStopRacingNaturalFailure(t *testing.T) {
 			}
 		}
 	})
+}
+
+// A run whose container no longer exists is not running, whatever its
+// metadata says. A runtime that cannot answer leaves the persisted state.
+func TestLoadPersistedRunsWithMissingContainer(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		inspect func(context.Context, string) (string, error)
+		want    State
+	}{
+		{"container removed", func(_ context.Context, id string) (string, error) {
+			return "", fmt.Errorf("container %s: %w", id, os.ErrNotExist)
+		}, StateStopped},
+		{"runtime unreachable", func(context.Context, string) (string, error) {
+			return "", errors.New("cannot connect to the runtime")
+		}, StateRunning},
+		{"container running", func(context.Context, string) (string, error) {
+			return "running", nil
+		}, StateRunning},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("MOAT_HOME", t.TempDir())
+			store, err := storage.NewRunStore(storage.DefaultBaseDir(), "run_0a1b2c3d")
+			if err != nil {
+				t.Fatal(err)
+			}
+			saved := storage.Metadata{Name: "stale", State: string(StateRunning), ContainerID: "gone"}
+			if err := store.SaveMetadata(saved); err != nil {
+				t.Fatal(err)
+			}
+			m := newEdgeCaseManager(t, &inspectRuntime{&flexibleRuntime{}, tc.inspect})
+			if err := m.loadPersistedRuns(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			if got := m.runs["run_0a1b2c3d"].GetState(); got != tc.want {
+				t.Errorf("loaded state = %s, want %s", got, tc.want)
+			}
+			// Loading only observes; the owner or a recovery writes the result.
+			meta, err := store.LoadMetadata()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if meta.State != string(StateRunning) {
+				t.Errorf("loading rewrote the persisted state to %s", meta.State)
+			}
+		})
+	}
 }

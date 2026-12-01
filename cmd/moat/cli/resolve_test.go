@@ -70,3 +70,36 @@ func TestResolveRunningFromMultipleRunning(t *testing.T) {
 		t.Errorf("expected 2 candidates for the picker, got %d", len(candidates))
 	}
 }
+
+func TestNarrowToUnfinished(t *testing.T) {
+	running := &run.Run{ID: "run_a", Name: "app", State: run.StateRunning}
+	starting := &run.Run{ID: "run_b", Name: "app", State: run.StateStarting}
+	stopped := &run.Run{ID: "run_c", Name: "app", State: run.StateStopped}
+	failed := &run.Run{ID: "run_d", Name: "app", State: run.StateFailed}
+
+	// A reused name resolves to the one run that is still active.
+	got, err := narrowToUnfinished([]*run.Run{stopped, running, failed}, "app")
+	if err != nil || len(got) != 1 || got[0].ID != "run_a" {
+		t.Errorf("one active among finished: got %v, %v; want run_a", got, err)
+	}
+
+	// Several active runs are all kept for the caller to disambiguate.
+	got, err = narrowToUnfinished([]*run.Run{running, starting, stopped}, "app")
+	if err != nil || len(got) != 2 {
+		t.Errorf("two active: got %v, %v; want both", got, err)
+	}
+
+	// Nothing active is an error that says why, not a prompt to stop
+	// finished runs.
+	_, err = narrowToUnfinished([]*run.Run{stopped, failed}, "app")
+	if err == nil || !strings.Contains(err.Error(), "no active run") || !strings.Contains(err.Error(), "2 matching runs") {
+		t.Errorf("all finished: err = %v, want a no-active-run error", err)
+	}
+
+	// A single match is not filtered: stopping a finished run by ID still
+	// reaches Stop.
+	got, err = narrowToUnfinished([]*run.Run{stopped}, "run_c")
+	if err != nil || len(got) != 1 || got[0].ID != "run_c" {
+		t.Errorf("single finished match: got %v, %v; want run_c", got, err)
+	}
+}

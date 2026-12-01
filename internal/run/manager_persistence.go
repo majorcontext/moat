@@ -5,6 +5,8 @@ package run
 
 import (
 	"context"
+	"errors"
+	"io/fs"
 	"sync"
 	"time"
 
@@ -102,6 +104,13 @@ func (m *Manager) loadPersistedRuns(ctx context.Context) error {
 
 				var runState State
 				containerState, csErr := rt.ContainerState(callCtx, info.meta.ContainerID)
+				if errors.Is(csErr, fs.ErrNotExist) {
+					// The runtime answered: the container was removed, so
+					// the run cannot be running. Any other error leaves the
+					// question open. The record on disk is untouched; Stop
+					// or Wait recovers and finalizes it.
+					containerState, csErr = "removed", nil
+				}
 				if csErr != nil {
 					log.Debug("container state check failed, preserving persisted state", "id", info.runID, "container", info.meta.ContainerID, "error", csErr)
 					// Preserve both run state and service containers from
@@ -118,7 +127,7 @@ func (m *Manager) loadPersistedRuns(ctx context.Context) error {
 				switch containerState {
 				case "running":
 					runState = StateRunning
-				case "exited", "dead", "stopped":
+				case "exited", "dead", "stopped", "removed":
 					runState = StateStopped
 				case "created", "restarting":
 					runState = StateCreated

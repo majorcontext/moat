@@ -33,7 +33,7 @@ moat stop my-agent                # by name
 
 Resolution priority: exact ID > ID prefix > exact name.
 
-If a name matches multiple runs, batch commands (`stop`, `destroy`) prompt for confirmation while single-target commands (`logs`) list the matches and ask you to specify a run ID.
+If a name matches multiple runs, batch commands (`stop`, `destroy`) prompt for confirmation while single-target commands (`logs`) list the matches and ask you to specify a run ID. `stop` considers only runs that have not finished when a name matches more than one.
 
 ## Common agent flags
 
@@ -1328,7 +1328,7 @@ moat stop [run]
 |----------|-------------|
 | `run` | Run ID or name (default: most recent running) |
 
-If a name matches multiple runs, you'll be prompted to confirm stopping all of them.
+If a name matches multiple runs, runs that have already stopped or failed are ignored. If one active run remains, it is stopped; if several remain, you'll be prompted to confirm stopping all of them.
 
 ### Examples
 
