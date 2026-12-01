@@ -33,6 +33,44 @@ func resolveRunArg(manager *run.Manager, arg string, action string) ([]string, e
 	return disambiguateRuns(matches, arg, action)
 }
 
+// resolveStoppableRunArg resolves an argument for `moat stop`. A name often
+// matches finished runs as well as a live one, because names are reused
+// across runs of the same workspace. When several runs match, only those
+// that have not finished are candidates.
+func resolveStoppableRunArg(manager *run.Manager, arg string) ([]string, error) {
+	matches, err := manager.Resolve(arg)
+	if err != nil {
+		return nil, err
+	}
+	active, err := narrowToUnfinished(matches, arg)
+	if err != nil {
+		return nil, err
+	}
+	if len(active) == 1 {
+		return []string{active[0].ID}, nil
+	}
+	return disambiguateRuns(active, arg, "Stop")
+}
+
+// narrowToUnfinished drops stopped and failed runs from a multiple match. A
+// single match is returned as is, so a finished run named by ID still
+// reaches Stop, which completes any cleanup it left behind.
+func narrowToUnfinished(matches []*run.Run, arg string) ([]*run.Run, error) {
+	if len(matches) <= 1 {
+		return matches, nil
+	}
+	active := make([]*run.Run, 0, len(matches))
+	for _, r := range matches {
+		if s := r.GetState(); s != run.StateStopped && s != run.StateFailed {
+			active = append(active, r)
+		}
+	}
+	if len(active) == 0 {
+		return nil, fmt.Errorf("no active run matches %q: all %d matching runs have finished\n\nRun 'moat list' to see them, or pass a run ID.", arg, len(matches))
+	}
+	return active, nil
+}
+
 // resolveRunArgSingle resolves a user-provided argument to exactly one run ID.
 // If multiple runs match, it prints them and returns an error telling the user
 // to specify a run ID. This is used by commands that only operate on a single

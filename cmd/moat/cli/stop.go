@@ -14,7 +14,8 @@ var stopCmd = &cobra.Command{
 	Long: `Stop a running run by its ID or name.
 
 If no argument is provided, stops the most recent running run.
-If a name matches multiple runs, you'll be prompted to confirm.`,
+If a name matches multiple runs, finished runs are ignored. If more than
+one active run still matches, you'll be prompted to confirm.`,
 	Args: cobra.MaximumNArgs(1),
 	RunE: stopRun,
 }
@@ -33,7 +34,7 @@ func stopRun(cmd *cobra.Command, args []string) error {
 	var runIDs []string
 	if len(args) > 0 {
 		var resolveErr error
-		runIDs, resolveErr = resolveRunArg(manager, args[0], "Stop")
+		runIDs, resolveErr = resolveStoppableRunArg(manager, args[0])
 		if resolveErr != nil {
 			return resolveErr
 		}
