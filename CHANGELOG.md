@@ -4,6 +4,30 @@ Moat runs AI coding agents in isolated containers with credential injection, net
 
 Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between minor versions. Breaking changes are listed under **Breaking** headings below.
 
+## v0.10.0 — 2026-12-02
+
+Reworks how foreground runs are owned, stopped, and recorded, so a second `moat` process no longer competes with the one that started a run. Apple container runs now report the guest's exit status, and `language_servers: [go]` starts again.
+
+### Breaking
+
+- Apple container runs report the guest's exit code. A guest that exits nonzero is recorded as `failed` and `moat run` exits nonzero, as on Docker; previously a background run was recorded as `stopped` with no error, and a foreground run failed with "container attach: exit status N". Scripts that read moat's exit code on Apple containers will see failures that were reported as success before. If a script depends on `moat run` exiting 0 regardless of the guest's result, handle the nonzero exit code explicitly. ([#506](https://github.com/majorcontext/moat/pull/506))
+- `postgres@14` is no longer accepted — PostgreSQL 14 reached end of life upstream. Change `postgres@14` in `dependencies:` to `postgres@15` or later. ([#500](https://github.com/majorcontext/moat/pull/500))
+
+### Changed
+
+- `moat stop <name>` ignores finished runs when a name matches several runs. One active match is stopped without a prompt, and a name with no active run returns an error. Previously it listed every earlier run of that name and asked to stop them all. ([#507](https://github.com/majorcontext/moat/pull/507))
+- `moat logs` shows interactive output on Apple containers while the session is running, and the log survives if moat exits unexpectedly. Previously the output was written when the session ended. ([#505](https://github.com/majorcontext/moat/pull/505))
+- Language servers install their runtime at Moat's default version and use a version pinned in `dependencies:` when there is one. `language_servers: [python]` also installs `uv`. ([#508](https://github.com/majorcontext/moat/pull/508))
+
+### Fixed
+
+- Fix `language_servers: [go]` failing every run — previously, the Go language server required `go@1.25`, which dependency validation rejects as end-of-life, and pinning a supported Go version in `dependencies:` failed with "conflicting versions for go". The same conflict affected `node` pins with the TypeScript language server. ([#508](https://github.com/majorcontext/moat/pull/508))
+- Fix `language_servers: [python]` failing with "pyright requires uv" unless `uv` was listed in `dependencies:`. ([#508](https://github.com/majorcontext/moat/pull/508))
+- Fix a second `moat` process interfering with a running foreground run — previously, opening another CLI could start a competing waiter that finished cleanup before the owning process had collected logs and recorded the result. The process that started a run now records its result and completes cleanup; other processes take over only when that process is gone. ([#504](https://github.com/majorcontext/moat/pull/504))
+- Fix runs listed as `running` after their container was removed outside moat, for example by a Docker Desktop reset or a prune. `moat list` now shows them as `stopped`. ([#507](https://github.com/majorcontext/moat/pull/507))
+- Fix log lines longer than 64 KiB making a run's log unreadable — a longer line now continues in the next log entry. A final line without a trailing newline, such as a prompt, now appears in the log. ([#505](https://github.com/majorcontext/moat/pull/505))
+- Fix `moat run -i` with piped stdin dropping remaining output after stdin closed on Docker. ([#505](https://github.com/majorcontext/moat/pull/505))
+
 ## v0.9.4 — 2026-11-12
 
 Adds saved-conversation continuation for Pi and Codex, and fixes endpoint routes disappearing during long-running sessions. Active runs now recover lost routes and routing listeners automatically.
