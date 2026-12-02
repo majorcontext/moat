@@ -8,13 +8,16 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 Reworks how foreground runs are owned, stopped, and recorded, so a second `moat` process no longer competes with the one that started a run. Apple container runs now report the guest's exit status, and `language_servers: [go]` starts again.
 
+### Breaking
+
+- Apple container runs report the guest's exit code. A guest that exits nonzero is recorded as `failed` and `moat run` exits nonzero, as on Docker; previously a background run was recorded as `stopped` with no error, and a foreground run failed with "container attach: exit status N". Scripts that read moat's exit code on Apple containers will see failures that were reported as success before. If a script depends on `moat run` exiting 0 regardless of the guest's result, handle the nonzero exit code explicitly. ([#506](https://github.com/majorcontext/moat/pull/506))
+- `postgres@14` is no longer accepted — PostgreSQL 14 reached end of life upstream. Change `postgres@14` in `dependencies:` to `postgres@15` or later. ([#500](https://github.com/majorcontext/moat/pull/500))
+
 ### Changed
 
-- Apple container runs report the guest's exit code. A guest that exits nonzero is recorded as `failed` and `moat run` exits nonzero, as on Docker; previously a background run was recorded as `stopped` with no error, and a foreground run failed with "container attach: exit status N". Scripts that read moat's exit code on Apple containers will see failures that were reported as success before. ([#506](https://github.com/majorcontext/moat/pull/506))
 - `moat stop <name>` ignores finished runs when a name matches several runs. One active match is stopped without a prompt, and a name with no active run returns an error. Previously it listed every earlier run of that name and asked to stop them all. ([#507](https://github.com/majorcontext/moat/pull/507))
 - `moat logs` shows interactive output on Apple containers while the session is running, and the log survives if moat exits unexpectedly. Previously the output was written when the session ended. ([#505](https://github.com/majorcontext/moat/pull/505))
 - Language servers install their runtime at Moat's default version and use a version pinned in `dependencies:` when there is one. `language_servers: [python]` also installs `uv`. ([#508](https://github.com/majorcontext/moat/pull/508))
-- `postgres@14` is no longer accepted — PostgreSQL 14 reached end of life upstream. Use `postgres@15` or later. ([#500](https://github.com/majorcontext/moat/pull/500))
 
 ### Fixed
 
