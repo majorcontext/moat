@@ -8,14 +8,14 @@ container:
 
 dependencies:
   - pi-cli
-  - go@1.25.6
+  - go@1.27
   - go-extras
   - cli-essentials
   - git
   - gh
   - make
   - claude-code
-  - node@22
+  - node@24
   - python
   - bats
   - docker:dind
