@@ -1551,7 +1551,7 @@ Adding a language server automatically:
 |------|-------------|----------------------|
 | `go` | Go language server (code intelligence, refactoring, diagnostics) | `go`, `gopls` |
 | `typescript` | TypeScript/JavaScript language server (code intelligence, diagnostics) | `node`, `typescript`, `typescript-language-server` |
-| `python` | Python language server (code intelligence, type checking, diagnostics) | `python`, `pyright` |
+| `python` | Python language server (code intelligence, type checking, diagnostics) | `python`, `uv`, `pyright` |
 
 **Example:**
 

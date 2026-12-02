@@ -506,7 +506,7 @@ Moat installs the language server binary and its runtime dependencies during ima
 |------|----------|-------------|----------------------|
 | `go` | Go | Code intelligence, refactoring, diagnostics | `go`, `gopls` |
 | `typescript` | TypeScript/JavaScript | Code intelligence, diagnostics | `node`, `typescript`, `typescript-language-server` |
-| `python` | Python | Code intelligence, type checking, diagnostics | `python`, `pyright` |
+| `python` | Python | Code intelligence, type checking, diagnostics | `python`, `uv`, `pyright` |
 
 ### How it works
 
@@ -516,7 +516,7 @@ When you add a language server to `language_servers`:
 2. The corresponding Claude Code plugin is enabled and baked into the container image
 3. Claude Code discovers and manages the language server through its plugin system
 
-Runtime dependencies are added automatically -- listing them in `dependencies:` is not required. Moat detects language server changes and rebuilds the image automatically on the next run.
+Runtime dependencies are added automatically -- listing them in `dependencies:` is not required. Each runtime uses Moat's default version. To use a different one, pin it in `dependencies:` (for example `go@1.26`); the language server uses the version you pin. Moat detects language server changes and rebuilds the image automatically on the next run.
 
 ### Multiple language servers
 
