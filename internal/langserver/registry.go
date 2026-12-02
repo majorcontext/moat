@@ -24,7 +24,11 @@ type ServerSpec struct {
 	Plugin string
 
 	// Dependencies are runtime dependencies added to the dependency list
-	// (e.g., "go@1.25" for the Go language server).
+	// (e.g., "go" for the Go language server). They are bare names, so each
+	// follows the dependency registry's maintained default and yields to a
+	// version the user pins in moat.yaml. A version pinned here would
+	// conflict with the user's pin and fail every run once it reaches end
+	// of life.
 	Dependencies []string
 
 	// InstallDeps are binary install dependencies added to the dependency list
@@ -38,21 +42,21 @@ var registry = map[string]ServerSpec{
 		Name:         "go",
 		Description:  "Go language server (code intelligence, refactoring, diagnostics)",
 		Plugin:       "gopls-lsp@claude-plugins-official",
-		Dependencies: []string{"go@1.25"},
+		Dependencies: []string{"go"},
 		InstallDeps:  []string{"gopls"},
 	},
 	"typescript": {
 		Name:         "typescript",
 		Description:  "TypeScript/JavaScript language server (code intelligence, diagnostics)",
 		Plugin:       "typescript-lsp@claude-plugins-official",
-		Dependencies: []string{"node@22"},
+		Dependencies: []string{"node"},
 		InstallDeps:  []string{"npm:typescript", "npm:typescript-language-server"},
 	},
 	"python": {
 		Name:         "python",
 		Description:  "Python language server (code intelligence, type checking, diagnostics)",
 		Plugin:       "pyright-lsp@claude-plugins-official",
-		Dependencies: []string{"python"},
+		Dependencies: []string{"python", "uv"}, // pyright is installed with uv
 		InstallDeps:  []string{"uv:pyright"},
 	},
 }

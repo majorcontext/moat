@@ -52,7 +52,7 @@ func BuildPrompt(workspace string) string {
 	b.WriteString("```yaml\n")
 	b.WriteString("# Example 3: Go service with Redis\n")
 	b.WriteString("name: api-service\n")
-	b.WriteString("dependencies: [go@1.25, redis@7, git]\n")
+	b.WriteString("dependencies: [go@1.27, redis@7, git]\n")
 	b.WriteString("grants: [github]\n")
 	b.WriteString("ports:\n")
 	b.WriteString("  api: 8080\n")

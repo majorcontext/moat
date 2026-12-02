@@ -30,8 +30,8 @@ func TestGet(t *testing.T) {
 		if spec.Plugin != "typescript-lsp@claude-plugins-official" {
 			t.Errorf("Plugin = %q, want %q", spec.Plugin, "typescript-lsp@claude-plugins-official")
 		}
-		if len(spec.Dependencies) != 1 || spec.Dependencies[0] != "node@22" {
-			t.Errorf("Dependencies = %v, want [node@22]", spec.Dependencies)
+		if len(spec.Dependencies) != 1 || spec.Dependencies[0] != "node" {
+			t.Errorf("Dependencies = %v, want [node]", spec.Dependencies)
 		}
 		if len(spec.InstallDeps) != 2 {
 			t.Errorf("InstallDeps = %v, want 2 entries", spec.InstallDeps)
@@ -88,7 +88,7 @@ func TestAllDependencies(t *testing.T) {
 		hasGo := false
 		hasGopls := false
 		for _, d := range deps {
-			if d == "go@1.25" {
+			if d == "go" {
 				hasGo = true
 			}
 			if d == "gopls" {
@@ -96,7 +96,7 @@ func TestAllDependencies(t *testing.T) {
 			}
 		}
 		if !hasGo {
-			t.Error("go dependencies should include 'go@1.25'")
+			t.Error("go dependencies should include 'go'")
 		}
 		if !hasGopls {
 			t.Error("go dependencies should include 'gopls' (install dep)")
@@ -110,7 +110,7 @@ func TestAllDependencies(t *testing.T) {
 		hasTSServer := false
 		for _, d := range deps {
 			switch d {
-			case "node@22":
+			case "node":
 				hasNode = true
 			case "npm:typescript":
 				hasTS = true
@@ -119,7 +119,7 @@ func TestAllDependencies(t *testing.T) {
 			}
 		}
 		if !hasNode {
-			t.Error("typescript dependencies should include 'node@22'")
+			t.Error("typescript dependencies should include 'node'")
 		}
 		if !hasTS {
 			t.Error("typescript dependencies should include 'npm:typescript'")
@@ -160,12 +160,12 @@ func TestAllDependencies(t *testing.T) {
 		deps := AllDependencies([]string{"go"})
 		goCount := 0
 		for _, d := range deps {
-			if d == "go@1.25" {
+			if d == "go" {
 				goCount++
 			}
 		}
 		if goCount != 1 {
-			t.Errorf("'go@1.25' appears %d times, want 1", goCount)
+			t.Errorf("'go' appears %d times, want 1", goCount)
 		}
 	})
 }
@@ -264,7 +264,7 @@ func TestAllDependencies_DuplicateInputs(t *testing.T) {
 	goCount := 0
 	goplsCount := 0
 	for _, d := range deps {
-		if d == "go@1.25" {
+		if d == "go" {
 			goCount++
 		}
 		if d == "gopls" {
@@ -272,7 +272,7 @@ func TestAllDependencies_DuplicateInputs(t *testing.T) {
 		}
 	}
 	if goCount != 1 {
-		t.Errorf("'go@1.25' appears %d times with duplicate input, want 1", goCount)
+		t.Errorf("'go' appears %d times with duplicate input, want 1", goCount)
 	}
 	if goplsCount != 1 {
 		t.Errorf("'gopls' appears %d times with duplicate input, want 1", goplsCount)
@@ -284,7 +284,7 @@ func TestAllDependencies_MixedKnownAndUnknown(t *testing.T) {
 	// go deps should still be returned; unknown is skipped
 	hasGo := false
 	for _, d := range deps {
-		if d == "go@1.25" {
+		if d == "go" {
 			hasGo = true
 		}
 	}
@@ -309,15 +309,15 @@ func TestGet_GoSpec_Complete(t *testing.T) {
 	if len(spec.Dependencies) == 0 {
 		t.Error("Dependencies should not be empty")
 	}
-	// Dependencies should contain "go@1.25"
+	// Dependencies should contain "go"
 	hasGo := false
 	for _, d := range spec.Dependencies {
-		if d == "go@1.25" {
+		if d == "go" {
 			hasGo = true
 		}
 	}
 	if !hasGo {
-		t.Error("go Dependencies should include 'go@1.25'")
+		t.Error("go Dependencies should include 'go'")
 	}
 }
 
@@ -340,8 +340,21 @@ func TestListNames(t *testing.T) {
 
 func TestAllDependencies_GoDependencyCount(t *testing.T) {
 	deps := AllDependencies([]string{"go"})
-	// go should have exactly 2 dependencies: "go@1.25" (from Dependencies) + "gopls" (InstallDeps)
+	// go should have exactly 2 dependencies: "go" (from Dependencies) + "gopls" (InstallDeps)
 	if len(deps) != 2 {
 		t.Errorf("AllDependencies(go) = %v (len %d), want exactly 2 (go + gopls)", deps, len(deps))
+	}
+}
+
+// Runtime dependencies follow the dependency registry's default, so they
+// track maintained versions and never conflict with a version the user pins.
+func TestRuntimeDependenciesAreUnpinned(t *testing.T) {
+	for _, name := range List() {
+		spec, _ := Get(name)
+		for _, d := range spec.Dependencies {
+			if strings.Contains(d, "@") {
+				t.Errorf("%s language server pins %q; use the bare name so it follows the registry default", name, d)
+			}
+		}
 	}
 }
