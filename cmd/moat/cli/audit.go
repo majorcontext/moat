@@ -310,7 +310,7 @@ func runVerifyBundle(cmd *cobra.Command, args []string) error {
 	}
 
 	var bundle audit.ProofBundle
-	if err := json.Unmarshal(data, &bundle); err != nil {
+	if err = json.Unmarshal(data, &bundle); err != nil {
 		return fmt.Errorf("parsing bundle: %w", err)
 	}
 
