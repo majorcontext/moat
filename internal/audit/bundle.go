@@ -21,8 +21,10 @@ type ProofBundle struct {
 }
 
 // Verify performs a full integrity verification on the proof bundle.
-// This works offline without access to the original database.
-func (b *ProofBundle) Verify() *Result {
+// This works offline without access to the original database. Attestations
+// are valid only when signed by one of the trusted public keys; the keys
+// stored in the bundle are not trusted.
+func (b *ProofBundle) Verify(trusted ...[]byte) *Result {
 	result := &Result{
 		Valid:              true,
 		HashChainValid:     true,
@@ -79,10 +81,10 @@ func (b *ProofBundle) Verify() *Result {
 
 	// Verify attestations
 	for _, att := range b.Attestations {
-		if !att.Verify() {
+		if !att.Verify(trusted...) {
 			result.Valid = false
 			result.AttestationsValid = false
-			result.Error = fmt.Sprintf("invalid signature on attestation at seq %d", att.Sequence)
+			result.Error = attestationError(att, len(trusted))
 			return result
 		}
 	}

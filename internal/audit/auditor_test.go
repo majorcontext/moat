@@ -44,7 +44,7 @@ func TestAuditor_VerifyAll_Valid(t *testing.T) {
 	}
 
 	// Audit
-	auditor, err := NewAuditor(dbPath)
+	auditor, err := NewAuditor(dbPath, signer.PublicKey())
 	if err != nil {
 		t.Fatalf("NewAuditor: %v", err)
 	}
@@ -155,7 +155,7 @@ func TestAuditor_VerifyAll_InvalidAttestation(t *testing.T) {
 	}
 
 	// Audit should detect invalid attestation
-	auditor, err := NewAuditor(dbPath)
+	auditor, err := NewAuditor(dbPath, signer.PublicKey())
 	if err != nil {
 		t.Fatalf("NewAuditor: %v", err)
 	}

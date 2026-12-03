@@ -123,7 +123,7 @@ $ moat trace run_a1b2c3d4e5f6
 Verify a run's audit log:
 
 ```bash
-$ moat audit run_a1b2c3d4e5f6
+$ moat audit run_a1b2c3d4e5f6 --trusted-key signer.pub
 
 Auditing run: run_a1b2c3d4e5f6
 ===============================================================
@@ -137,7 +137,7 @@ External Attestations (Sigstore/Rekor)
 VERDICT: [ok] INTACT - No tampering detected
 ```
 
-The verification checks hash chain integrity (each entry links to the previous), sequence continuity (no gaps), and Ed25519 signature validity.
+The verification checks hash chain integrity (each entry links to the previous), sequence continuity (no gaps), and Ed25519 signature validity. Attestation signatures are checked against the key passed with `--trusted-key`, never against the key stored in the attestation. A run that has attestations fails verification when no trusted key is given.
 
 The audit log entries are stored in `audit.db` (SQLite). To inspect individual events, query the database directly or export a proof bundle with `--export` and examine the JSON.
 
@@ -160,7 +160,7 @@ The bundle contains:
 Verify an exported bundle on any machine -- the original run data is not required:
 
 ```bash
-$ moat audit verify proof.json
+$ moat audit verify proof.json --trusted-key signer.pub
 
 Verifying bundle: proof.json
 ===============================================================

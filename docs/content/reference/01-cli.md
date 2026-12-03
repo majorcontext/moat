@@ -1159,6 +1159,7 @@ moat audit [flags] <run>
 | Flag | Description |
 |------|-------------|
 | `-e`, `--export FILE` | Export proof bundle |
+| `--trusted-key FILE` | Public key of the trusted signer (PEM `PUBLIC KEY`, hex Ed25519 key, or the signer's key file). Attestations not signed by this key fail verification. |
 
 ### Examples
 
@@ -1178,13 +1179,21 @@ moat audit run_a1b2c3d4e5f6 --export proof.json
 Verify an exported proof bundle.
 
 ```
-moat audit verify <file>
+moat audit verify [flags] <file>
 ```
+
+Attestations are valid only when signed by the key given with `--trusted-key`. The key stored inside an attestation is ignored. Without `--trusted-key`, a bundle that has attestations fails verification.
+
+### Flags
+
+| Flag | Description |
+|------|-------------|
+| `--trusted-key <file>` | Public key of the trusted signer. Accepts a PEM `PUBLIC KEY` file, a hex-encoded Ed25519 public key, or the signer's key file. |
 
 ### Examples
 
 ```bash
-moat audit verify proof.json
+moat audit verify proof.json --trusted-key signer.pub
 ```
 
 ---

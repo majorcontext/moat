@@ -16,16 +16,19 @@ type Result struct {
 
 // Auditor verifies the integrity of a run's audit logs.
 type Auditor struct {
-	store *Store
+	store   *Store
+	trusted [][]byte
 }
 
-// NewAuditor creates an auditor for the given database path.
-func NewAuditor(dbPath string) (*Auditor, error) {
+// NewAuditor creates an auditor for the given database path. Attestations
+// are valid only when signed by one of the trusted public keys; without a
+// trusted key, any attestation fails verification.
+func NewAuditor(dbPath string, trusted ...[]byte) (*Auditor, error) {
 	store, err := OpenStore(dbPath)
 	if err != nil {
 		return nil, fmt.Errorf("opening store: %w", err)
 	}
-	return &Auditor{store: store}, nil
+	return &Auditor{store: store, trusted: trusted}, nil
 }
 
 // Close closes the auditor's store.
@@ -62,10 +65,10 @@ func (a *Auditor) Verify() (*Result, error) {
 	result.AttestationCount = len(attestations)
 
 	for _, att := range attestations {
-		if !att.Verify() {
+		if !att.Verify(a.trusted...) {
 			result.Valid = false
 			result.AttestationsValid = false
-			result.Error = fmt.Sprintf("invalid signature on attestation at seq %d", att.Sequence)
+			result.Error = attestationError(att, len(a.trusted))
 			return result, nil
 		}
 	}
@@ -79,4 +82,11 @@ func (a *Auditor) Verify() (*Result, error) {
 	result.RekorProofsPresent = len(rekorProofs) > 0
 
 	return result, nil
+}
+
+func attestationError(att *Attestation, trustedCount int) string {
+	if trustedCount == 0 {
+		return fmt.Sprintf("attestation at seq %d cannot be verified: no trusted signer key supplied (use --trusted-key)", att.Sequence)
+	}
+	return fmt.Sprintf("invalid signature on attestation at seq %d: not signed by a trusted key", att.Sequence)
 }

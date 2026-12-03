@@ -13,7 +13,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var auditExportFile string
+var (
+	auditExportFile string
+	auditTrustedKey string
+)
 
 var auditCmd = &cobra.Command{
 	Use:   "audit <run>",
@@ -23,10 +26,14 @@ Accepts a run ID or name.
 
 Checks:
   - Hash chain: All entries are properly linked
-  - Signatures: All attestations have valid signatures
+  - Signatures: All attestations are signed by the trusted key
+
+Attestations are checked against the key given with --trusted-key, never
+against the key stored in the attestation. Without --trusted-key, a run
+that has attestations fails verification.
 
 Example:
-  moat audit my-agent
+  moat audit my-agent --trusted-key ~/.moat/audit-signer.key
   moat audit run_a1b2c3d4e5f6`,
 	Args: cobra.ExactArgs(1),
 	RunE: runAudit,
@@ -37,10 +44,13 @@ var verifyBundleCmd = &cobra.Command{
 	Short: "Verify a proof bundle file",
 	Long: `Verifies the integrity of an exported proof bundle without the original database.
 
+Attestations are checked against the key given with --trusted-key, never
+against the key stored in the bundle.
+
 This allows offline verification of audit logs that were exported using 'moat audit --export'.
 
 Example:
-  moat audit verify ./run_a1b2c3d4e5f6.proof.json`,
+  moat audit verify ./run_a1b2c3d4e5f6.proof.json --trusted-key signer.pub`,
 	Args: cobra.ExactArgs(1),
 	RunE: runVerifyBundle,
 }
@@ -49,6 +59,8 @@ func init() {
 	rootCmd.AddCommand(auditCmd)
 	auditCmd.AddCommand(verifyBundleCmd)
 	auditCmd.Flags().StringVarP(&auditExportFile, "export", "e", "", "Export proof bundle to file (JSON)")
+	auditCmd.Flags().StringVar(&auditTrustedKey, "trusted-key", "", "Trusted signer public key file (PEM, hex, or signer key file)")
+	verifyBundleCmd.Flags().StringVar(&auditTrustedKey, "trusted-key", "", "Trusted signer public key file (PEM, hex, or signer key file)")
 }
 
 func runAudit(cmd *cobra.Command, args []string) error {
@@ -72,7 +84,12 @@ func runAudit(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("run not found: %s", runID)
 	}
 
-	auditor, err := audit.NewAuditor(dbPath)
+	trusted, err := loadTrustedKeys()
+	if err != nil {
+		return err
+	}
+
+	auditor, err := audit.NewAuditor(dbPath, trusted...)
 	if err != nil {
 		return fmt.Errorf("opening audit log: %w", err)
 	}
@@ -297,7 +314,12 @@ func runVerifyBundle(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("parsing bundle: %w", err)
 	}
 
-	result := bundle.Verify()
+	trusted, err := loadTrustedKeys()
+	if err != nil {
+		return err
+	}
+
+	result := bundle.Verify(trusted...)
 
 	// JSON output mode
 	if jsonOut {
@@ -351,4 +373,15 @@ func runVerifyBundle(cmd *cobra.Command, args []string) error {
 
 	fmt.Printf("VERDICT: %s\n", ui.Red(fmt.Sprintf("[FAIL] TAMPERED — %s", result.Error)))
 	return fmt.Errorf("bundle verification failed")
+}
+
+func loadTrustedKeys() ([][]byte, error) {
+	if auditTrustedKey == "" {
+		return nil, nil
+	}
+	key, err := audit.LoadPublicKey(auditTrustedKey)
+	if err != nil {
+		return nil, err
+	}
+	return [][]byte{key}, nil
 }
