@@ -8,7 +8,7 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 ### Security
 
-- Fix audit attestation verification accepting a signature from any key — previously, `moat audit` and `moat audit verify` checked each attestation against the public key stored inside it, so an attacker who could edit the audit database or a proof bundle could re-sign the checkpoint with their own key and pass verification. Attestations are now checked against a key you supply with `--trusted-key`. A run or bundle that has attestations fails verification when no trusted key is given or when the signer is a different key. Action required: pass `--trusted-key <file>` to `moat audit` and `moat audit verify`. ([#NNN](https://github.com/majorcontext/moat/pull/NNN))
+- Fix audit attestation verification accepting a signature from any key — previously, `moat audit` and `moat audit verify` checked each attestation against the public key stored inside it, so an attacker who could edit the audit database or a proof bundle could re-sign the checkpoint with their own key and pass verification. Attestations are now checked against a key you supply with `--trusted-key`. A run or bundle that has attestations fails verification when no trusted key is given or when the signer is a different key. Action required: pass `--trusted-key <file>` to `moat audit` and `moat audit verify`. ([#522](https://github.com/majorcontext/moat/pull/522))
 
 ## v0.10.0 — 2026-12-02
 
