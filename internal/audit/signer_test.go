@@ -1,6 +1,11 @@
 package audit
 
 import (
+	"bytes"
+	"crypto/ed25519"
+	"crypto/x509"
+	"encoding/hex"
+	"encoding/pem"
 	"os"
 	"path/filepath"
 	"testing"
@@ -85,5 +90,35 @@ func TestSigner_VerifyWithPublicKeyOnly(t *testing.T) {
 	valid := VerifySignature(signer.PublicKey(), message, signature)
 	if !valid {
 		t.Error("Should verify with public key only")
+	}
+}
+
+func TestLoadPublicKey_Formats(t *testing.T) {
+	dir := t.TempDir()
+	keyPath := filepath.Join(dir, "run.key")
+	signer, _ := NewSigner(keyPath)
+	want := signer.PublicKey()
+
+	got, err := LoadPublicKey(keyPath)
+	if err != nil || !bytes.Equal(got, want) {
+		t.Errorf("signer key file: got %x, err %v", got, err)
+	}
+
+	got, err = parsePublicKey([]byte(hex.EncodeToString(want) + "\n"))
+	if err != nil || !bytes.Equal(got, want) {
+		t.Errorf("hex: got %x, err %v", got, err)
+	}
+
+	der, _ := x509.MarshalPKIXPublicKey(ed25519.PublicKey(want))
+	got, err = parsePublicKey(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: der}))
+	if err != nil || !bytes.Equal(got, want) {
+		t.Errorf("PEM: got %x, err %v", got, err)
+	}
+
+	if _, err := parsePublicKey([]byte("not a key")); err == nil {
+		t.Error("garbage accepted")
+	}
+	if _, err := parsePublicKey([]byte("abcd")); err == nil {
+		t.Error("short hex accepted")
 	}
 }

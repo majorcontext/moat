@@ -4,6 +4,12 @@ Moat runs AI coding agents in isolated containers with credential injection, net
 
 Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between minor versions. Breaking changes are listed under **Breaking** headings below.
 
+## Unreleased
+
+### Security
+
+- Fix audit attestation verification accepting a signature from any key — previously, `moat audit` and `moat audit verify` checked each attestation against the public key stored inside it, so an attacker who could edit the audit database or a proof bundle could re-sign the checkpoint with their own key and pass verification. Attestations are now checked against a key you supply with `--trusted-key`. A run or bundle that has attestations fails verification when no trusted key is given or when the signer is a different key. Action required: pass `--trusted-key <file>` to `moat audit` and `moat audit verify`. ([#522](https://github.com/majorcontext/moat/pull/522))
+
 ## v0.10.0 — 2026-12-02
 
 Reworks how foreground runs are owned, stopped, and recorded, so a second `moat` process no longer competes with the one that started a run. Apple container runs now report the guest's exit status, and `language_servers: [go]` starts again.

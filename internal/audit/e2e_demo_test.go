@@ -142,7 +142,7 @@ func TestE2E_TamperProofAuditDemo(t *testing.T) {
 	fmt.Println("│  STEP 5: Verifying proof bundle (offline)                  │")
 	fmt.Println("└─────────────────────────────────────────────────────────────┘")
 
-	result := bundle.Verify()
+	result := bundle.Verify(signer.PublicKey())
 	fmt.Printf("  Hash Chain:    %s\n", icon(result.HashChainValid))
 	fmt.Printf("  Attestations:  %s (%d verified)\n", icon(result.AttestationsValid), result.AttestationCount)
 	fmt.Printf("  Rekor Proofs:  %s (%d present, not verified)\n", icon(result.RekorProofsPresent), result.RekorProofCount)

@@ -85,7 +85,7 @@ func TestProofBundle_Verify_Valid(t *testing.T) {
 	store.Close()
 
 	// Verify bundle
-	result := bundle.Verify()
+	result := bundle.Verify(signer.PublicKey())
 	if !result.Valid {
 		t.Errorf("Expected valid, got error: %s", result.Error)
 	}

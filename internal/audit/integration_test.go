@@ -190,7 +190,7 @@ func TestIntegration_RekorWorkflow(t *testing.T) {
 	store.Close()
 
 	// Audit the run
-	auditor, err := NewAuditor(dbPath)
+	auditor, err := NewAuditor(dbPath, signer.PublicKey())
 	if err != nil {
 		t.Fatalf("NewAuditor: %v", err)
 	}
@@ -257,7 +257,7 @@ func TestIntegration_AuditWorkflow(t *testing.T) {
 	store.Close()
 
 	// Audit the run
-	auditor, err := NewAuditor(dbPath)
+	auditor, err := NewAuditor(dbPath, signer.PublicKey())
 	if err != nil {
 		t.Fatalf("NewAuditor: %v", err)
 	}
@@ -351,7 +351,7 @@ func TestIntegration_BundleWorkflow(t *testing.T) {
 	}
 
 	// Verify the bundle
-	result := received.Verify()
+	result := received.Verify(signer.PublicKey())
 	if !result.Valid {
 		t.Errorf("Bundle verification failed: %s", result.Error)
 	}

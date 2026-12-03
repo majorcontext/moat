@@ -1,6 +1,7 @@
 package audit
 
 import (
+	"bytes"
 	"time"
 )
 
@@ -13,7 +14,19 @@ type Attestation struct {
 	PublicKey []byte    `json:"public_key"` // Signer's public key
 }
 
-// Verify checks if the attestation signature is valid.
-func (a *Attestation) Verify() bool {
-	return VerifySignature(a.PublicKey, []byte(a.RootHash), a.Signature)
+// Verify reports whether the attestation was signed by one of the trusted
+// keys. The PublicKey field stored in the attestation is not trusted: anyone
+// can embed their own key. The signature is checked against the matching
+// trusted key, and Verify returns false when no trusted key is supplied or
+// when the recorded key is not one of them.
+func (a *Attestation) Verify(trusted ...[]byte) bool {
+	for _, key := range trusted {
+		if len(key) == 0 || !bytes.Equal(key, a.PublicKey) {
+			continue
+		}
+		if VerifySignature(key, []byte(a.RootHash), a.Signature) {
+			return true
+		}
+	}
+	return false
 }
