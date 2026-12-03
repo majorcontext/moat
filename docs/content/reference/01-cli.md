@@ -1182,7 +1182,7 @@ Verify an exported proof bundle.
 moat audit verify [flags] <file>
 ```
 
-Attestations are valid only when signed by the key given with `--trusted-key`. The key stored inside an attestation is ignored. Without `--trusted-key`, a bundle that has attestations fails verification.
+Attestations are valid only when signed by the key given with `--trusted-key`. The key stored inside an attestation is not a trust source. Without `--trusted-key`, a bundle that has attestations fails verification.
 
 ### Flags
 

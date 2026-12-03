@@ -91,11 +91,11 @@ func LoadPublicKey(path string) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("reading trusted key %s: %w", path, err)
 	}
-	return ParsePublicKey(data)
+	return parsePublicKey(data)
 }
 
-// ParsePublicKey parses the formats accepted by LoadPublicKey.
-func ParsePublicKey(data []byte) ([]byte, error) {
+// parsePublicKey parses the formats accepted by LoadPublicKey.
+func parsePublicKey(data []byte) ([]byte, error) {
 	if block, _ := pem.Decode(data); block != nil {
 		switch block.Type {
 		case "PUBLIC KEY":

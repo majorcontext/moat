@@ -11,7 +11,7 @@ type Attestation struct {
 	RootHash  string    `json:"root_hash"`  // Hash of last entry at this point
 	Timestamp time.Time `json:"timestamp"`  // When attestation was created
 	Signature []byte    `json:"signature"`  // Ed25519 signature of root hash
-	PublicKey []byte    `json:"public_key"` // Signer's public key as recorded; never trusted by itself
+	PublicKey []byte    `json:"public_key"` // Signer's public key
 }
 
 // Verify reports whether the attestation was signed by one of the trusted

@@ -210,3 +210,20 @@ func TestAuditor_Verify_OtherKeyAndNoKey(t *testing.T) {
 		t.Error("bundle rejected trusted key")
 	}
 }
+
+func TestProofBundle_Verify_EmptyEntriesStillChecksAttestations(t *testing.T) {
+	dir := t.TempDir()
+	signer, _ := NewSigner(filepath.Join(dir, "a.key"))
+	other, _ := NewSigner(filepath.Join(dir, "b.key"))
+	bundle := &ProofBundle{Version: BundleVersion, Attestations: []*Attestation{newTestAttestation(t, signer)}}
+
+	if bundle.Verify().Valid {
+		t.Error("empty bundle with attestation accepted without trusted key")
+	}
+	if bundle.Verify(other.PublicKey()).Valid {
+		t.Error("empty bundle with attestation accepted for another key")
+	}
+	if !bundle.Verify(signer.PublicKey()).Valid {
+		t.Error("empty bundle rejected for the signing key")
+	}
+}

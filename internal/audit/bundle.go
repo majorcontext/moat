@@ -36,7 +36,7 @@ func (b *ProofBundle) Verify(trusted ...[]byte) *Result {
 	}
 
 	if len(b.Entries) == 0 {
-		return result
+		return b.verifyAttestations(result, trusted)
 	}
 
 	// Verify hash chain
@@ -79,7 +79,10 @@ func (b *ProofBundle) Verify(trusted ...[]byte) *Result {
 		return result
 	}
 
-	// Verify attestations
+	return b.verifyAttestations(result, trusted)
+}
+
+func (b *ProofBundle) verifyAttestations(result *Result, trusted [][]byte) *Result {
 	for _, att := range b.Attestations {
 		if !att.Verify(trusted...) {
 			result.Valid = false
@@ -88,6 +91,5 @@ func (b *ProofBundle) Verify(trusted ...[]byte) *Result {
 			return result
 		}
 	}
-
 	return result
 }
