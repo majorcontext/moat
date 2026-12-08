@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/serialport"
-	"github.com/majorcontext/moat/internal/serialtest"
+	"go.majorcontext.com/moat/internal/serialport"
+	"go.majorcontext.com/moat/internal/serialtest"
 )
 
 // recordingConn is a net.Conn whose Write blocks until the test closes it,

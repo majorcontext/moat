@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // endpointLink is a single named endpoint and its externally-reachable URL.

@@ -3,10 +3,10 @@ package cli
 import (
 	"time"
 
-	"github.com/majorcontext/moat/internal/audit"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/serialbroker"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/audit"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/serialbroker"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // serialEventFanout routes broker events to their two sinks: every event goes

@@ -12,7 +12,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
 	"github.com/aws/aws-sdk-go-v2/service/sts/types"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 func TestProvider_Name(t *testing.T) {

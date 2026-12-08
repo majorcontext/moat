@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/id"
+	"go.majorcontext.com/moat/internal/id"
 )
 
 // Resolve takes a user-provided argument (a run ID, ID prefix, or run name)

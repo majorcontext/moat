@@ -9,9 +9,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
 	"github.com/zalando/go-keyring"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 type (

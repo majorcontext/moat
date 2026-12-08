@@ -21,15 +21,15 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/majorcontext/moat/internal/cli"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/cli"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/ui"
 
 	// Registers all credential/agent providers (claude, codex, github, ...) via
 	// import side effects, matching the pattern in
 	// internal/provider/interfaces_test.go. Without this, the registry is empty
 	// under test and CanonicalAgent/KnownAgentNames/ValidateAgent see no agents.
-	_ "github.com/majorcontext/moat/internal/providers"
+	_ "go.majorcontext.com/moat/internal/providers"
 )
 
 func TestCanonicalAgent(t *testing.T) {

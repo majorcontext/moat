@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential/keyring"
+	"go.majorcontext.com/moat/internal/credential/keyring"
 )
 
 const (

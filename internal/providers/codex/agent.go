@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // CodexInitMountPath is where the staging directory is mounted in containers.

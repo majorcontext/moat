@@ -3,7 +3,7 @@ package run
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 func TestVolumeMount(t *testing.T) {

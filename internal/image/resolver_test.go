@@ -3,7 +3,7 @@ package image
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/deps"
 )
 
 func TestResolveNoDeps(t *testing.T) {

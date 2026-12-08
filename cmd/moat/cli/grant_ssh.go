@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/sshagent"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/sshagent"
 )
 
 var grantSSHCmd = &cobra.Command{

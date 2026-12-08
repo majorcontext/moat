@@ -6,11 +6,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/browser"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/routing"
-	"github.com/majorcontext/moat/internal/ui"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/browser"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/routing"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 var openPrintOnly bool

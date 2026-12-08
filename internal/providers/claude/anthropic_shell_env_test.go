@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 func TestRenderAnthropicShellEnv_exportsPlaceholderKey(t *testing.T) {

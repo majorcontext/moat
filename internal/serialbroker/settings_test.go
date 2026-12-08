@@ -3,7 +3,7 @@ package serialbroker
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/serialport"
+	"go.majorcontext.com/moat/internal/serialport"
 )
 
 // Parity is framing: an odd↔even swap or a silently accepted mark/space value

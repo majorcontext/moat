@@ -3,7 +3,7 @@ package run
 import (
 	"sort"
 
-	"github.com/majorcontext/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/deps"
 )
 
 // agentCLIDep maps an agent provider name to the dependency that installs its

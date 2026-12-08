@@ -8,10 +8,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/daemon"
-	"github.com/majorcontext/moat/internal/routing"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/routing"
 )
 
 var proxyCmd = &cobra.Command{

@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/githubscope"
-	"github.com/majorcontext/moat/internal/run"
 	"github.com/stretchr/testify/require"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/githubscope"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 func TestGitHubScopeCreateCommit(t *testing.T) {

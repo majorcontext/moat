@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 func TestBuildFromConfig_anthropicShellScopedKey(t *testing.T) {

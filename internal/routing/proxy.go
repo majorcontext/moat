@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/gatekeeper/proxy"
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/gatekeeper/proxy"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // ReverseProxy routes requests based on Host header to container services.

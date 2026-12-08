@@ -12,13 +12,13 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/snapshot"
-	"github.com/majorcontext/moat/internal/storage"
-	"github.com/majorcontext/moat/internal/term"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/snapshot"
+	"go.majorcontext.com/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/term"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // Start begins execution of a run.

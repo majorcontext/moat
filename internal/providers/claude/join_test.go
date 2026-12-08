@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 func TestOAuthProvider_JoinCommand(t *testing.T) {

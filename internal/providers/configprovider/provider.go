@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/provider/util"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider/util"
 )
 
 // tokenSubPlaceholder generates a per-credential placeholder for token substitution.

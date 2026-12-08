@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // Provider implements provider.CredentialProvider and provider.RefreshableProvider

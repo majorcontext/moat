@@ -5,9 +5,9 @@ package run
 import (
 	"sort"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // resolveResourceLimits extracts a run's container resource limits (memory,

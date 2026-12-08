@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // networkDeleteMaxAttempts bounds how many times RemoveNetwork retries when

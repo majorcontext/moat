@@ -3,7 +3,7 @@ package codex
 import (
 	"errors"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // JoinCommand builds the in-container command for a joined codex session.

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/run"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 func TestRunHostsAgent(t *testing.T) {

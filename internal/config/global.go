@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/ui"
 	"gopkg.in/yaml.v3"
 )
 

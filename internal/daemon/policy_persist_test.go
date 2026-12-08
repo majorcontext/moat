@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	keeplib "github.com/majorcontext/keep"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/githubscope"
-	_ "github.com/majorcontext/moat/internal/providers/github"
 	"github.com/stretchr/testify/require"
+	keeplib "go.majorcontext.com/keep"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/githubscope"
+	_ "go.majorcontext.com/moat/internal/providers/github"
 )
 
 func TestPoliciesSurviveRegistrationAndRestore(t *testing.T) {

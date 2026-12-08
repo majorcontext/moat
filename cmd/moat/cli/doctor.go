@@ -14,14 +14,14 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/doctor"
-	"github.com/majorcontext/moat/internal/providers/codex"
-	"github.com/majorcontext/moat/internal/storage"
-	"github.com/majorcontext/moat/internal/ui"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/doctor"
+	"go.majorcontext.com/moat/internal/providers/codex"
+	"go.majorcontext.com/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 var doctorCmd = &cobra.Command{

@@ -64,7 +64,7 @@ The credential-injecting proxy runs as a shared daemon process that outlives the
 - **Lock file:** `~/.moat/proxy/daemon.lock` records PID, ports, and build commit.
 - **Backwards compatibility:** The daemon API (`internal/daemon/api.go`) **must remain backwards-compatible across binary versions**. The daemon process outlives the CLI that spawned it, so older daemons serve newer CLIs and vice versa. Rules: additive-only fields, no removed/renamed fields, new endpoints must handle 404 gracefully. See the package doc in `api.go`.
 
-See `github.com/majorcontext/gatekeeper/proxy` and `internal/daemon/` for implementation.
+See `go.majorcontext.com/gatekeeper/proxy` and `internal/daemon/` for implementation.
 
 ### MCP (Model Context Protocol) Support
 
@@ -82,7 +82,7 @@ The proxy relay pattern works around Claude Code's HTTP client not respecting `H
 - Circular proxy prevented via `NO_PROXY` env var and `http.Transport{Proxy: nil}`
 
 **Key Implementation Files:**
-- `github.com/majorcontext/gatekeeper/proxy` - Relay handler and credential injection
+- `go.majorcontext.com/gatekeeper/proxy` - Relay handler and credential injection
 - `internal/providers/claude/config.go` - `.claude.json` generation
 - `internal/run/manager.go` - MCP setup during container creation
 - `internal/config/config.go` - `MCPServerConfig` (remote) and `MCPServerSpec` (local) types

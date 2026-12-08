@@ -3,8 +3,8 @@ package gemini
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/majorcontext/moat/internal/cli"
-	"github.com/majorcontext/moat/internal/config"
+	"go.majorcontext.com/moat/internal/cli"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 var (

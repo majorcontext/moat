@@ -1,6 +1,6 @@
 package cli
 
-import "github.com/majorcontext/moat/internal/config"
+import "go.majorcontext.com/moat/internal/config"
 
 // ApplyAgentDefaults runs the agents: → grants-merge → AppendDerivedGrants
 // sequence shared by `moat run` and `moat wt`, plus the adjacent

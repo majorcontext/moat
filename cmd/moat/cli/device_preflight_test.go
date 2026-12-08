@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/serialdev"
-	"github.com/majorcontext/moat/internal/serialtest"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/serialdev"
+	"go.majorcontext.com/moat/internal/serialtest"
 )
 
 // newTestPreflight builds a pre-flight against a temp pin store and a fake

@@ -18,8 +18,8 @@ import (
 	"github.com/creack/pty"
 	"golang.org/x/term"
 
-	"github.com/majorcontext/moat/internal/serialdev"
-	"github.com/majorcontext/moat/internal/serialport"
+	"go.majorcontext.com/moat/internal/serialdev"
+	"go.majorcontext.com/moat/internal/serialport"
 )
 
 // FakePort implements serialport.Port over a pty pair.

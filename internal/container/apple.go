@@ -21,9 +21,9 @@ import (
 	goruntime "runtime"
 
 	"github.com/creack/pty"
-	"github.com/majorcontext/moat/internal/container/output"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/container/output"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // errVolumeUnsupported is returned by the Apple runtime's volume lifecycle

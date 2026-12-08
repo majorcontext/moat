@@ -1,6 +1,6 @@
 package container
 
-import "github.com/majorcontext/moat/internal/id"
+import "go.majorcontext.com/moat/internal/id"
 
 // isRunID reports whether s is a moat run ID — the value moat passes as the
 // container's `--name`. Run IDs have the form "run_" followed by 12 lowercase

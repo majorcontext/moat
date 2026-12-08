@@ -7,9 +7,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/ui"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 var showToken bool

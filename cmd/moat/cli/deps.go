@@ -8,8 +8,8 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/majorcontext/moat/internal/deps"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/deps"
 )
 
 var depsCmd = &cobra.Command{

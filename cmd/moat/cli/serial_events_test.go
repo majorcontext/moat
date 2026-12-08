@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/audit"
-	"github.com/majorcontext/moat/internal/serialbroker"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/audit"
+	"go.majorcontext.com/moat/internal/serialbroker"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // The fan-out is the seam between the broker and the run's on-disk records:

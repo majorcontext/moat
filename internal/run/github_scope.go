@@ -8,13 +8,13 @@ import (
 	"strings"
 	"time"
 
-	keeplib "github.com/majorcontext/keep"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/daemon"
-	"github.com/majorcontext/moat/internal/githubscope"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/ui"
+	keeplib "go.majorcontext.com/keep"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/githubscope"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/ui"
 	"gopkg.in/yaml.v3"
 )
 

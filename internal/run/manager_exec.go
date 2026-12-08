@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/majorcontext/moat/internal/audit"
-	"github.com/majorcontext/moat/internal/clipboardwire"
-	"github.com/majorcontext/moat/internal/container"
+	"go.majorcontext.com/moat/internal/audit"
+	"go.majorcontext.com/moat/internal/clipboardwire"
+	"go.majorcontext.com/moat/internal/container"
 )
 
 // ResizeTTY resizes the container's TTY to the given dimensions.

@@ -11,15 +11,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/majorcontext/gatekeeper/proxy"
-	"github.com/majorcontext/moat/internal/audit"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/daemon"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/routing"
-	"github.com/majorcontext/moat/internal/serialbroker"
-	"github.com/majorcontext/moat/internal/storage"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/gatekeeper/proxy"
+	"go.majorcontext.com/moat/internal/audit"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/routing"
+	"go.majorcontext.com/moat/internal/serialbroker"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 var (

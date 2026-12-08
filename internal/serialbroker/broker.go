@@ -22,9 +22,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/serialdev"
-	"github.com/majorcontext/moat/internal/serialport"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/serialdev"
+	"go.majorcontext.com/moat/internal/serialport"
 )
 
 // Approved is a device a run may use.

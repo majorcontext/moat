@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 func TestProvider_Name(t *testing.T) {

@@ -3,7 +3,7 @@ package deps
 import (
 	"sort"
 
-	"github.com/majorcontext/moat/internal/providers/claude"
+	"go.majorcontext.com/moat/internal/providers/claude"
 )
 
 // ImageSpec captures all options needed for image resolution, tag generation,

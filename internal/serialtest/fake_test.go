@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/serialdev"
-	"github.com/majorcontext/moat/internal/serialport"
-	"github.com/majorcontext/moat/internal/serialtest"
+	"go.majorcontext.com/moat/internal/serialdev"
+	"go.majorcontext.com/moat/internal/serialport"
+	"go.majorcontext.com/moat/internal/serialtest"
 )
 
 func TestFakePortSatisfiesThePortInterface(t *testing.T) {

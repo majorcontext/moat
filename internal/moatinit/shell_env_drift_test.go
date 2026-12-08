@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/providers/claude"
-	"github.com/majorcontext/moat/internal/providers/codex"
+	"go.majorcontext.com/moat/internal/providers/claude"
+	"go.majorcontext.com/moat/internal/providers/codex"
 )
 
 // These drift guards replace the shell-text guards main added to

@@ -15,7 +15,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/majorcontext/moat/internal/moatinit"
+	"go.majorcontext.com/moat/internal/moatinit"
 )
 
 func main() {

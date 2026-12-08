@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/deps"
-	"github.com/majorcontext/moat/internal/routing"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/routing"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // flexibleRuntime provides configurable behavior similar to stubRuntime for

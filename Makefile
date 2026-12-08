@@ -27,7 +27,7 @@ INIT_STUBS := internal/initbin/embed internal/initbin/checksums.txt
 
 build: ## Build the CLI binary ./moat (regenerates the embedded moat-init binaries, then restores the committed stubs)
 	@go generate ./internal/initbin && \
-	go build -ldflags "-s -w -X github.com/majorcontext/moat/cmd/moat/cli.version=dev -X github.com/majorcontext/moat/cmd/moat/cli.commit=$$(git rev-parse --short HEAD) -X github.com/majorcontext/moat/cmd/moat/cli.date=$$(date -u +%Y-%m-%dT%H:%M:%SZ)" -o moat ./cmd/moat; rc=$$?; \
+	go build -ldflags "-s -w -X go.majorcontext.com/moat/cmd/moat/cli.version=dev -X go.majorcontext.com/moat/cmd/moat/cli.commit=$$(git rev-parse --short HEAD) -X go.majorcontext.com/moat/cmd/moat/cli.date=$$(date -u +%Y-%m-%dT%H:%M:%SZ)" -o moat ./cmd/moat; rc=$$?; \
 	git checkout -- $(INIT_STUBS); exit $$rc
 
 # Kept as an alias: docs, examples, and scripts predate 'build' producing the binary.

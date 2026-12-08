@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 func TestPiContinuationPersistence(t *testing.T) {

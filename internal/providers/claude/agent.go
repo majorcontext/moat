@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // PrepareContainer sets up staging directories and config files for Claude Code.

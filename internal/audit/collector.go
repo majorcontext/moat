@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // authTimeout is the deadline for completing token authentication.

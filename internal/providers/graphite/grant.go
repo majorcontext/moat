@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/provider/util"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider/util"
 )
 
 // Token source values stored in Credential.Metadata[provider.MetaKeyTokenSource].

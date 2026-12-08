@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	intcli "github.com/majorcontext/moat/internal/cli"
-	"github.com/majorcontext/moat/internal/config"
+	intcli "go.majorcontext.com/moat/internal/cli"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 // Re-export helper functions from internal/cli for backward compatibility.

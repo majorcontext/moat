@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/cli"
-	"github.com/majorcontext/moat/internal/config"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/cli"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 func TestCodexContinuation(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // PreClonedMarketplace describes a marketplace that was cloned on the host

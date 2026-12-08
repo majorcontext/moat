@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/routing"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/routing"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 func TestCreatePreservesLiveNameWhileServerIsDown(t *testing.T) {

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/run"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 // TestRunRecordsGuestExitStatus verifies that both runtimes report the

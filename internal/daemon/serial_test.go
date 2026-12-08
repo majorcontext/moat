@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/serialbroker"
-	"github.com/majorcontext/moat/internal/serialport"
-	"github.com/majorcontext/moat/internal/serialtest"
+	"go.majorcontext.com/moat/internal/serialbroker"
+	"go.majorcontext.com/moat/internal/serialport"
+	"go.majorcontext.com/moat/internal/serialtest"
 )
 
 func serialSpec(name string) SerialDeviceSpec {

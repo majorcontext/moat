@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // ContainerChecker checks if a container is still running.

@@ -5,7 +5,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/container"
+	"go.majorcontext.com/moat/internal/container"
 )
 
 // listCleanStubRuntime is a minimal mock of container.Runtime for testing

@@ -6,10 +6,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/netrules"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/netrules"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // agentVariants maps documented agent-name variants onto their registered

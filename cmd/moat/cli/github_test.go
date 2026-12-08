@@ -13,9 +13,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/githubscope"
-	"github.com/majorcontext/moat/internal/run"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/githubscope"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 func githubTestWorkspace(t *testing.T, remotes map[string]string) string {

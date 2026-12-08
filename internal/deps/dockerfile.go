@@ -8,9 +8,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/initbin"
-	"github.com/majorcontext/moat/internal/providers/claude"
-	"github.com/majorcontext/moat/internal/providers/pi"
+	"go.majorcontext.com/moat/internal/initbin"
+	"go.majorcontext.com/moat/internal/providers/claude"
+	"go.majorcontext.com/moat/internal/providers/pi"
 )
 
 // HooksConfig holds hook commands for Dockerfile generation and image tagging.

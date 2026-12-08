@@ -13,13 +13,13 @@ import (
 	"testing"
 	"time"
 
-	intcli "github.com/majorcontext/moat/internal/cli"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/daemon"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/storage"
+	intcli "go.majorcontext.com/moat/internal/cli"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // TestJoinHeadless starts a run that stays up, issues a headless join with

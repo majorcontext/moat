@@ -6,9 +6,9 @@ import (
 	"net"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/routing"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/routing"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // portStubRuntime adds port-binding lookup to stubRuntime, which panics on it.

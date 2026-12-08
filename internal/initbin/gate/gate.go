@@ -28,7 +28,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/initbin"
+	"go.majorcontext.com/moat/internal/initbin"
 )
 
 func fail(format string, args ...any) {

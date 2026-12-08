@@ -9,9 +9,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/term"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/term"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // grantDispatch maps a grant string to a grant verb and its args, derived from

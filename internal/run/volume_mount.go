@@ -3,8 +3,8 @@ package run
 import (
 	"strings"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
 )
 
 // configHasNamedVolumes reports whether any configured volume uses type: volume

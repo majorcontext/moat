@@ -4,7 +4,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // grantAuth maps a credential grant to the hosts whose auth rejections imply a

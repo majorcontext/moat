@@ -5,11 +5,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/deps"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/mcpcatalog"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/mcpcatalog"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // providerCodex is the provider registry name for the Codex agent.

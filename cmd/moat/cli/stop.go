@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/majorcontext/moat/internal/run"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 var stopCmd = &cobra.Command{

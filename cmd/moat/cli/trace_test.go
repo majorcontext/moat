@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 func TestTruncateDisplay(t *testing.T) {

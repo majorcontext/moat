@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/deps"
 )
 
 // grantDescriptions maps known grant names to human-friendly descriptions.

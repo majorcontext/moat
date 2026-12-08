@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/snapshot"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/snapshot"
 )
 
 // TestTakeSnapshotVolumeModeGuard pins the data-loss guard: the interactive

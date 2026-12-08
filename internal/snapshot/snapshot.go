@@ -4,7 +4,7 @@ package snapshot
 import (
 	"time"
 
-	"github.com/majorcontext/moat/internal/id"
+	"go.majorcontext.com/moat/internal/id"
 )
 
 // Type represents the trigger type for a snapshot.

@@ -14,10 +14,10 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
-	moatconfig "github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/ui"
+	moatconfig "go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // credentialRefreshBuffer is the time before expiration when credentials should be refreshed.

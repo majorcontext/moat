@@ -23,9 +23,9 @@ builds:
       - arm64
     ldflags:
       - -s -w
-      - -X github.com/majorcontext/moat/cmd/moat/cli.version={{.Version}}
-      - -X github.com/majorcontext/moat/cmd/moat/cli.commit={{.Commit}}
-      - -X github.com/majorcontext/moat/cmd/moat/cli.date={{.Date}}
+      - -X go.majorcontext.com/moat/cmd/moat/cli.version={{.Version}}
+      - -X go.majorcontext.com/moat/cmd/moat/cli.commit={{.Commit}}
+      - -X go.majorcontext.com/moat/cmd/moat/cli.date={{.Date}}
 
 archives:
   - formats:

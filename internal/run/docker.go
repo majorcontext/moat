@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"syscall"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/deps"
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // DockerSocketPath is the standard path for the Docker socket on Linux.

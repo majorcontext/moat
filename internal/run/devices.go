@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/daemon"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/serialdev"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/serialdev"
 )
 
 // DeviceReason explains why a requested device is unusable.

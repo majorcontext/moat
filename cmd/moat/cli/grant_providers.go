@@ -8,9 +8,9 @@ import (
 	"sort"
 	"text/tabwriter"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/provider"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 var grantProvidersCmd = &cobra.Command{

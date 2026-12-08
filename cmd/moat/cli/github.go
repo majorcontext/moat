@@ -11,10 +11,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/githubscope"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/githubscope"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 var githubCmd = &cobra.Command{

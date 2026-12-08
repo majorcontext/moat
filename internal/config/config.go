@@ -9,11 +9,11 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/githubscope"
-	"github.com/majorcontext/moat/internal/keep"
-	"github.com/majorcontext/moat/internal/langserver"
-	"github.com/majorcontext/moat/internal/mcpcatalog"
-	"github.com/majorcontext/moat/internal/netrules"
+	"go.majorcontext.com/moat/internal/githubscope"
+	"go.majorcontext.com/moat/internal/keep"
+	"go.majorcontext.com/moat/internal/langserver"
+	"go.majorcontext.com/moat/internal/mcpcatalog"
+	"go.majorcontext.com/moat/internal/netrules"
 	"gopkg.in/yaml.v3"
 )
 

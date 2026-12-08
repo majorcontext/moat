@@ -4,9 +4,9 @@ import (
 	"context"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // WorkspaceVolumePrefix is the prefix moat uses for per-run workspace volume

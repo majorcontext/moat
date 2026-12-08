@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 func TestConfigProviderName(t *testing.T) {

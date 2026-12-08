@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/snapshot"
-	"github.com/majorcontext/moat/internal/storage"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/snapshot"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 var destroyForce bool

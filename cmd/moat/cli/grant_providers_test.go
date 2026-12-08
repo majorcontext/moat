@@ -3,13 +3,13 @@ package cli
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 
 	// Blank imports so the agent-only providers are actually registered in the
 	// test binary — otherwise the exclusion assertions below would pass
 	// vacuously.
-	_ "github.com/majorcontext/moat/internal/providers/copilot"
-	_ "github.com/majorcontext/moat/internal/providers/pi"
+	_ "go.majorcontext.com/moat/internal/providers/copilot"
+	_ "go.majorcontext.com/moat/internal/providers/pi"
 )
 
 // Agent-only providers register as CredentialProviders but their Grant()

@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/docker/docker/client"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // RuntimeOptions configures runtime creation.

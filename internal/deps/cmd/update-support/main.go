@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/majorcontext/moat/internal/deps/support"
+	"go.majorcontext.com/moat/internal/deps/support"
 )
 
 func main() {

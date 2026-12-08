@@ -8,12 +8,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	intcli "github.com/majorcontext/moat/internal/cli"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/ui"
-	"github.com/majorcontext/moat/internal/worktree"
+	intcli "go.majorcontext.com/moat/internal/cli"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/worktree"
 )
 
 var wtFlags intcli.ExecFlags

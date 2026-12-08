@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/providers/claude"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/providers/claude"
 )
 
 func TestGenerateID(t *testing.T) {

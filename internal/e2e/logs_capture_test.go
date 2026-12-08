@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/run"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 // TestLogsCapturedInAttachedMode verifies that logs are captured to logs.jsonl

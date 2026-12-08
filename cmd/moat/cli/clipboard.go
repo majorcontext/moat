@@ -6,12 +6,12 @@ import (
 	"io"
 	"time"
 
-	clipboardpkg "github.com/majorcontext/moat/internal/clipboard"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/term"
-	"github.com/majorcontext/moat/internal/ui"
+	clipboardpkg "go.majorcontext.com/moat/internal/clipboard"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/term"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // setupClipboard owns both directions of clipboard bridging for an attachment.

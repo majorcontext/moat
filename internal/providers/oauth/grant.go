@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // tokenClient is the HTTP client used for token exchange requests.

@@ -10,8 +10,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // TestAgentVerbForInit is a regression test for the moat-init special case in

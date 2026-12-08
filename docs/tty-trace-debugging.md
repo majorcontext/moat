@@ -203,7 +203,7 @@ Before sharing a trace:
 To add tracing to your own container runs:
 
 ```go
-import "github.com/majorcontext/moat/internal/trace"
+import "go.majorcontext.com/moat/internal/trace"
 
 // Create recorder
 recorder := trace.NewRecorder(runID, command, trace.GetTraceEnv(), trace.Size{Width: 80, Height: 24})

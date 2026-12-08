@@ -8,8 +8,8 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/run"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 // runHostsAgent reports whether r can host agentArg.

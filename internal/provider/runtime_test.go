@@ -3,11 +3,11 @@ package provider_test
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/provider"
-	_ "github.com/majorcontext/moat/internal/providers/claude"
-	_ "github.com/majorcontext/moat/internal/providers/codex"
-	_ "github.com/majorcontext/moat/internal/providers/copilot"
-	_ "github.com/majorcontext/moat/internal/providers/gemini"
+	"go.majorcontext.com/moat/internal/provider"
+	_ "go.majorcontext.com/moat/internal/providers/claude"
+	_ "go.majorcontext.com/moat/internal/providers/codex"
+	_ "go.majorcontext.com/moat/internal/providers/copilot"
+	_ "go.majorcontext.com/moat/internal/providers/gemini"
 )
 
 func TestAgentRuntimeCredentialGrantIsStatic(t *testing.T) {

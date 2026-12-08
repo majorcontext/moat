@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // MarketplaceConfig represents a Claude Code plugin marketplace for image building.

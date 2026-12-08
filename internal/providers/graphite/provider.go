@@ -3,7 +3,7 @@ package graphite
 import (
 	"path/filepath"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // placeholderToken is written into the container's Graphite config.

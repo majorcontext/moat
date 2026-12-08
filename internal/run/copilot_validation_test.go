@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
 )
 
 func TestValidateCopilotGitHubGrant(t *testing.T) {

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/ui"
-	"github.com/majorcontext/moat/internal/worktree"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/worktree"
 )
 
 // WorktreeResult holds the outcome of ResolveWorktreeWorkspace.

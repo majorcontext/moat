@@ -6,9 +6,9 @@ import (
 	"os"
 	"text/tabwriter"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/mcpcatalog"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/mcpcatalog"
 )
 
 var grantListCmd = &cobra.Command{

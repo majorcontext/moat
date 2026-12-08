@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/deps"
-	"github.com/majorcontext/moat/internal/run"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 // TestCodexContainerConfig_E2E verifies that the Codex CLI in a real container

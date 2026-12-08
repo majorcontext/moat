@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
 )
 
 // netConfig resolves the network config the way Create does: one

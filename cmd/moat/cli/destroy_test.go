@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/snapshot"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/snapshot"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // TestHasExtractionSnapshot pins the destroy/clean data-loss guard: a run counts

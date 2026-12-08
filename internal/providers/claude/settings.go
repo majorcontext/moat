@@ -8,8 +8,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // validRepoFormat validates marketplace repo strings to prevent malformed input.

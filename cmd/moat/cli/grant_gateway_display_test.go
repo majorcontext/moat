@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/credential"
 )
 
 // TestCredTypeGateway covers the grant-list display: a gateway key is not

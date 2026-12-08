@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/run"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 // fakeJoinable implements provider.JoinableAgent for validation tests. It is

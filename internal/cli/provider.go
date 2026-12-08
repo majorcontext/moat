@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/netrules"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/netrules"
 )
 
 // ProviderRunConfig describes a provider's run configuration.

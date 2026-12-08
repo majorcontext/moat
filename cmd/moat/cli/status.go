@@ -11,12 +11,12 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/storage"
-	"github.com/majorcontext/moat/internal/ui"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 var statusCmd = &cobra.Command{

@@ -7,8 +7,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // startAttachedRun runs an interactive session whose guest writes fixed

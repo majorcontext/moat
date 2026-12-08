@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/config"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 // GenerateSchemaReference produces a markdown reference of all moat.yaml fields
@@ -113,5 +113,5 @@ func isStdlibType(t reflect.Type) bool {
 	if pkg == "" {
 		return true // built-in
 	}
-	return !strings.Contains(pkg, "majorcontext/moat")
+	return !strings.Contains(pkg, "majorcontext.com/moat")
 }

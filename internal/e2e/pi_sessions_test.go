@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/run"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 // Exercise the actual Create mount path without a model call or a Pi install.

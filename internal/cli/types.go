@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"github.com/majorcontext/moat/internal/config"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 // ExecFlags holds the common flags for container execution commands.

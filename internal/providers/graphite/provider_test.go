@@ -3,7 +3,7 @@ package graphite
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // mockProxyConfigurer implements provider.ProxyConfigurer for testing.

@@ -3,10 +3,10 @@ package cli
 import (
 	"fmt"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/providers/npm"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/providers/npm"
 )
 
 var grantNpmCmd = &cobra.Command{

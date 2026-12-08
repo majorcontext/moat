@@ -3,7 +3,7 @@ package claude
 import (
 	"context"
 
-	"github.com/majorcontext/moat/internal/config"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 // ctxKeyBaseURL carries the --base-url flag from the CLI into Grant.
