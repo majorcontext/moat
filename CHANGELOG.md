@@ -6,6 +6,10 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 ## Unreleased
 
+## v0.11.0 — 2026-12-08
+
+Moves the Go module path to `go.majorcontext.com/moat` and requires a trusted key to verify audit attestations. Versions under `github.com/majorcontext/moat` end at v0.10.0.
+
 ### Breaking
 
 - **Module path is `go.majorcontext.com/moat`** (`go.mod`) — replace `github.com/majorcontext/moat` with `go.majorcontext.com/moat` in imports and `go.mod`, and install with `go install go.majorcontext.com/moat/cmd/moat@latest`. The `moat` binary, the Homebrew formula, release archives, and the GitHub repository are unchanged. Versions under the old path end at v0.10.0. The module now requires `go.majorcontext.com/gatekeeper` v0.42.0 and `go.majorcontext.com/keep` v0.8.0, and Go 1.27.4. ([#523](https://github.com/majorcontext/moat/pull/523))
