@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/majorcontext/moat/internal/deps/support"
+	"go.majorcontext.com/moat/internal/deps/support"
 )
 
 //go:embed support/catalog.json

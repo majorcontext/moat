@@ -9,16 +9,16 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/daemon"
-	"github.com/majorcontext/moat/internal/hostnames"
-	"github.com/majorcontext/moat/internal/id"
-	"github.com/majorcontext/moat/internal/log"
-	_ "github.com/majorcontext/moat/internal/providers" // register all credential providers
-	"github.com/majorcontext/moat/internal/routing"
-	"github.com/majorcontext/moat/internal/serialdev"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/hostnames"
+	"go.majorcontext.com/moat/internal/id"
+	"go.majorcontext.com/moat/internal/log"
+	_ "go.majorcontext.com/moat/internal/providers" // register all credential providers
+	"go.majorcontext.com/moat/internal/routing"
+	"go.majorcontext.com/moat/internal/serialdev"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // Aliases to the shared hostnames package so existing callsites in this file

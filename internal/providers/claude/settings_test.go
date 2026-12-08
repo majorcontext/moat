@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 func TestLoadSettings(t *testing.T) {

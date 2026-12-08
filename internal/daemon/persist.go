@@ -12,11 +12,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/provider"
-	awsprov "github.com/majorcontext/moat/internal/providers/aws"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/provider"
+	awsprov "go.majorcontext.com/moat/internal/providers/aws"
 )
 
 // PersistedRun is the on-disk representation of a registered run.

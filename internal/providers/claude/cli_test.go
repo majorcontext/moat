@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 func newTestStore(t *testing.T) *credential.FileStore {

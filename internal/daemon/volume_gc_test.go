@@ -8,7 +8,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // TestLiveRunIDsFromRunDirs guards the boundary the GC depends on: the live set

@@ -7,13 +7,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	intcli "github.com/majorcontext/moat/internal/cli"
-	"github.com/majorcontext/moat/internal/config"
-	claudeprov "github.com/majorcontext/moat/internal/providers/claude"
-	codexprov "github.com/majorcontext/moat/internal/providers/codex"
-	geminiprov "github.com/majorcontext/moat/internal/providers/gemini"
-	"github.com/majorcontext/moat/internal/quickstart"
-	"github.com/majorcontext/moat/internal/ui"
+	intcli "go.majorcontext.com/moat/internal/cli"
+	"go.majorcontext.com/moat/internal/config"
+	claudeprov "go.majorcontext.com/moat/internal/providers/claude"
+	codexprov "go.majorcontext.com/moat/internal/providers/codex"
+	geminiprov "go.majorcontext.com/moat/internal/providers/gemini"
+	"go.majorcontext.com/moat/internal/quickstart"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // agentConfig holds provider-specific configuration for running quickstart.

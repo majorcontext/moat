@@ -8,12 +8,12 @@ import (
 	"sort"
 	"text/tabwriter"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/snapshot"
-	"github.com/majorcontext/moat/internal/storage"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/snapshot"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 var (

@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/providers/aws"
-	claudeprov "github.com/majorcontext/moat/internal/providers/claude"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/providers/aws"
+	claudeprov "go.majorcontext.com/moat/internal/providers/claude"
 	"golang.org/x/term"
 )
 

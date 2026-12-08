@@ -3,7 +3,7 @@ package serialbroker
 import (
 	"fmt"
 
-	"github.com/majorcontext/moat/internal/serialport"
+	"go.majorcontext.com/moat/internal/serialport"
 )
 
 // RFC2217 SET-PARITY values.

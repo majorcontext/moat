@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // Provider implements provider.CredentialProvider for npm registries.

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/majorcontext/gatekeeper/proxy"
+	"go.majorcontext.com/gatekeeper/proxy"
 )
 
 // CA subject for the daemon's TLS-interception CA. A CA created by an earlier

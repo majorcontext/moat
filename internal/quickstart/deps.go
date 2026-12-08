@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/deps"
 )
 
 // GenerateDepsReference produces a markdown reference of all available dependencies.

@@ -28,11 +28,11 @@ import (
 	"github.com/docker/docker/client"
 	"github.com/docker/docker/pkg/stdcopy"
 	"github.com/docker/go-connections/nat"
-	"github.com/majorcontext/moat/internal/buildkit"
-	"github.com/majorcontext/moat/internal/container/output"
-	"github.com/majorcontext/moat/internal/id"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/buildkit"
+	"go.majorcontext.com/moat/internal/container/output"
+	"go.majorcontext.com/moat/internal/id"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // ErrGVisorNotAvailable is returned when gVisor is required but not installed.

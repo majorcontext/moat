@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // discoveryClient is the shared HTTP client for all discovery requests.

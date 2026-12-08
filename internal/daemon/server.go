@@ -12,13 +12,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/log"
-	awsprov "github.com/majorcontext/moat/internal/providers/aws"
-	"github.com/majorcontext/moat/internal/routing"
-	"github.com/majorcontext/moat/internal/serialbroker"
-	"github.com/majorcontext/moat/internal/serialdev"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/log"
+	awsprov "go.majorcontext.com/moat/internal/providers/aws"
+	"go.majorcontext.com/moat/internal/routing"
+	"go.majorcontext.com/moat/internal/serialbroker"
+	"go.majorcontext.com/moat/internal/serialdev"
 )
 
 // BuildCommit is the git commit hash of the running binary. Set by the CLI

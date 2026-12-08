@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/credential"
 )
 
 func TestRedactToken(t *testing.T) {

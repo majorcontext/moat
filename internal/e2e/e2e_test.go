@@ -44,15 +44,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/credential/keyring"
-	"github.com/majorcontext/moat/internal/daemon"
-	"github.com/majorcontext/moat/internal/deps"
-	"github.com/majorcontext/moat/internal/providers/claude"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/credential/keyring"
+	"go.majorcontext.com/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/providers/claude"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // testTimeout is the default context timeout for e2e tests.
@@ -120,7 +120,7 @@ func TestMain(m *testing.M) {
 			os.Exit(1)
 		}
 		moatBin := filepath.Join(tmpBinDir, "moat")
-		build := exec.Command("go", "build", "-o", moatBin, "github.com/majorcontext/moat/cmd/moat")
+		build := exec.Command("go", "build", "-o", moatBin, "go.majorcontext.com/moat/cmd/moat")
 		build.Stderr = os.Stderr
 		if err := build.Run(); err != nil {
 			os.Stderr.WriteString("Failed to build moat binary for E2E tests: " + err.Error() + "\n")

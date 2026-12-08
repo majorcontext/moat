@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/gatekeeper/proxy"
+	"go.majorcontext.com/gatekeeper/proxy"
 
-	"github.com/majorcontext/moat/internal/config"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 // TestMCPRelayTokenPathRouting is a regression test for issue #348.

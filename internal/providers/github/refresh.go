@@ -7,7 +7,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // Refresh re-acquires a fresh token from the original source and updates the proxy.

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // Auth handles Gemini API key authentication.

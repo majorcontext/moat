@@ -8,8 +8,8 @@ import (
 	goruntime "runtime"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
 )
 
 // resolveNetworkConfig picks the container network mode and any extra host

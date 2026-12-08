@@ -1,8 +1,8 @@
 package run
 
 import (
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/providers/pi"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/providers/pi"
 )
 
 // missingLunaRouteExtension reports whether a run installs Pi and holds the

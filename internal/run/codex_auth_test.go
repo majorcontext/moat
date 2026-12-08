@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/daemon"
 )
 
 func codexBundle() credential.Bundle {

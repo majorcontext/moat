@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/deps/versions"
+	"go.majorcontext.com/moat/internal/deps/versions"
 )
 
 func TestResolveVersions(t *testing.T) {

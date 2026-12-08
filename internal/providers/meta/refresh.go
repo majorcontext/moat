@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // Refresh exchanges the current token for a new long-lived token via Meta's

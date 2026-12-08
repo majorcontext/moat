@@ -3,9 +3,9 @@ package provider_test
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 	// Import all provider packages to trigger init() registration.
-	_ "github.com/majorcontext/moat/internal/providers"
+	_ "go.majorcontext.com/moat/internal/providers"
 )
 
 func TestProvidersSatisfyCredentialProvider(t *testing.T) {

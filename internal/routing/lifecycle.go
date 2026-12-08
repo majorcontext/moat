@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/majorcontext/gatekeeper/proxy"
+	"go.majorcontext.com/gatekeeper/proxy"
 )
 
 // Lifecycle manages the shared reverse proxy lifecycle.

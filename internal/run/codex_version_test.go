@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/deps"
-	codexprov "github.com/majorcontext/moat/internal/providers/codex"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/deps"
+	codexprov "go.majorcontext.com/moat/internal/providers/codex"
 )
 
 // Regression: the subscription version gate ran against dep.Version, which is

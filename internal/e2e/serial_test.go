@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/serialdev"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/serialdev"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // =============================================================================

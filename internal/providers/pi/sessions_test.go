@@ -3,8 +3,8 @@ package pi
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 func TestPiSyncLogsFlag(t *testing.T) {

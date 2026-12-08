@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
 )
 
 func TestGrantToCommandExported(t *testing.T) {

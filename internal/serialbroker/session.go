@@ -10,9 +10,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/rfc2217"
-	"github.com/majorcontext/moat/internal/serialport"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/rfc2217"
+	"go.majorcontext.com/moat/internal/serialport"
 )
 
 // listener owns one device's TCP listener and its at-most-one active session.

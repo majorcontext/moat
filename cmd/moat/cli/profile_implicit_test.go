@@ -4,15 +4,15 @@ import (
 	"strings"
 	"testing"
 
-	intcli "github.com/majorcontext/moat/internal/cli"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/providers/claude"
-	"github.com/majorcontext/moat/internal/providers/codex"
-	"github.com/majorcontext/moat/internal/providers/copilot"
-	"github.com/majorcontext/moat/internal/providers/gemini"
-	"github.com/majorcontext/moat/internal/run"
 	"github.com/spf13/cobra"
+	intcli "go.majorcontext.com/moat/internal/cli"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/providers/claude"
+	"go.majorcontext.com/moat/internal/providers/codex"
+	"go.majorcontext.com/moat/internal/providers/copilot"
+	"go.majorcontext.com/moat/internal/providers/gemini"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 // Drive the real agent commands and root profile selection, with no --grant or

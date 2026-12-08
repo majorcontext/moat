@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 // DefaultCacheTTL is the default time-to-live for cached version resolutions.

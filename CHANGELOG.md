@@ -6,6 +6,10 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 ## Unreleased
 
+### Breaking
+
+- **Module path is `go.majorcontext.com/moat`** (`go.mod`) — replace `github.com/majorcontext/moat` with `go.majorcontext.com/moat` in imports and `go.mod`, and install with `go install go.majorcontext.com/moat/cmd/moat@latest`. The `moat` binary, the Homebrew formula, release archives, and the GitHub repository are unchanged. Versions under the old path end at v0.10.0. The module now requires `go.majorcontext.com/gatekeeper` v0.42.0 and `go.majorcontext.com/keep` v0.8.0, and Go 1.27.4. ([#523](https://github.com/majorcontext/moat/pull/523))
+
 ### Security
 
 - Fix audit attestation verification accepting a signature from any key — previously, `moat audit` and `moat audit verify` checked each attestation against the public key stored inside it, so an attacker who could edit the audit database or a proof bundle could re-sign the checkpoint with their own key and pass verification. Attestations are now checked against a key you supply with `--trusted-key`. A run or bundle that has attestations fails verification when no trusted key is given or when the signer is a different key. Action required: pass `--trusted-key <file>` to `moat audit` and `moat audit verify`. ([#522](https://github.com/majorcontext/moat/pull/522))

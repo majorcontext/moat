@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/audit"
+	"go.majorcontext.com/moat/internal/audit"
 )
 
 // formatEntryData renders the event log `moat audit` prints. Device entries are

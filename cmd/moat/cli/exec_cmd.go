@@ -7,10 +7,10 @@ import (
 	"io"
 	"os"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/term"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/term"
 )
 
 // exitWithExecError exits the process with the container command's exit code

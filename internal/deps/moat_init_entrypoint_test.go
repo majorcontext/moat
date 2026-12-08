@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/initbin"
+	"go.majorcontext.com/moat/internal/initbin"
 )
 
 // TestWriteEntrypointGoBinary asserts the image layout: the compiled

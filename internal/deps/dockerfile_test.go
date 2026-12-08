@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/providers/claude"
+	"go.majorcontext.com/moat/internal/providers/claude"
 )
 
 func TestDockerfileResultValidateEntrypoint(t *testing.T) {

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/clipboardwire"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/clipboardwire"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 type clipboardRuntime struct {

@@ -3,8 +3,8 @@ package daemon
 import (
 	"fmt"
 
-	keeplib "github.com/majorcontext/keep"
-	"github.com/majorcontext/moat/internal/log"
+	keeplib "go.majorcontext.com/keep"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // Registration and restart restoration must compile identical policy inputs.

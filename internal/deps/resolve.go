@@ -4,8 +4,8 @@ package deps
 import (
 	"context"
 
-	"github.com/majorcontext/moat/internal/deps/versions"
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/deps/versions"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // versionCache is the global cache for resolved versions.

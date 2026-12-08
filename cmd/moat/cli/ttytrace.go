@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/majorcontext/moat/internal/trace"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/trace"
 )
 
 var ttyTraceCmd = &cobra.Command{

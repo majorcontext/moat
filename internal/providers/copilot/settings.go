@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // allowedSettings lists the settings keys that are safe and useful to carry

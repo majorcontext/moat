@@ -26,7 +26,7 @@ import (
 	"path/filepath"
 )
 
-const target = "github.com/majorcontext/moat/cmd/moat-init"
+const target = "go.majorcontext.com/moat/cmd/moat-init"
 
 func main() {
 	arches := []string{"amd64", "arm64"}

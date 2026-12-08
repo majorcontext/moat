@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 const maxWorkspaceDiscoveryBody = 1 << 20

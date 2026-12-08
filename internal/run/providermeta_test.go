@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // TestProviderMetaConcurrentAccess guards against the data race where

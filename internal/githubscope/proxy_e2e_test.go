@@ -15,12 +15,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/gatekeeper/proxy"
-	keeplib "github.com/majorcontext/keep"
-	"github.com/majorcontext/moat/internal/daemon"
-	"github.com/majorcontext/moat/internal/githubscope"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.majorcontext.com/gatekeeper/proxy"
+	keeplib "go.majorcontext.com/keep"
+	"go.majorcontext.com/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/githubscope"
 )
 
 const (

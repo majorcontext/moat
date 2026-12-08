@@ -15,14 +15,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/gatekeeper/proxy"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	claudeprov "github.com/majorcontext/moat/internal/providers/claude"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/storage"
-	"github.com/majorcontext/moat/internal/ui"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/gatekeeper/proxy"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	claudeprov "go.majorcontext.com/moat/internal/providers/claude"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 var doctorClaudeCmd = &cobra.Command{

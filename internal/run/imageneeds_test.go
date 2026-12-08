@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/deps"
 )
 
 // mockStore is a minimal credential.Store for testing.

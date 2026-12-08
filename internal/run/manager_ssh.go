@@ -10,11 +10,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/sshagent"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/sshagent"
 )
 
 // sshAgentSetup is the result of wiring an SSH agent proxy for a run's SSH

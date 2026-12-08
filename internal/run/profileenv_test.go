@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 // writeGlobalConfig points MOAT_HOME at a temp dir containing the given

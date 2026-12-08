@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	keeplib "github.com/majorcontext/keep"
+	keeplib "go.majorcontext.com/keep"
 )
 
 // TestExamplePolicyBodyEnforces loads the shipped examples/policy-body Keep

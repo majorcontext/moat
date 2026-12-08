@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/deps"
 )
 
 func TestGenerateSchemaReference(t *testing.T) {

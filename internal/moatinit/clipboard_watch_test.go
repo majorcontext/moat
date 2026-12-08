@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/clipboardwire"
+	"go.majorcontext.com/moat/internal/clipboardwire"
 )
 
 func TestClipboardBufferLimit(t *testing.T) {

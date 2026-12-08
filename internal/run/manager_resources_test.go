@@ -3,8 +3,8 @@ package run
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/container"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/container"
 )
 
 // appleRuntime is a stubRuntime that reports the Apple container runtime type.

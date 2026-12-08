@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/run"
+	"go.majorcontext.com/moat/internal/run"
 )
 
 func TestGrantDispatchGenericForBareProvider(t *testing.T) {

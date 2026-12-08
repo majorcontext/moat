@@ -10,8 +10,8 @@ import (
 
 	"github.com/pelletier/go-toml/v2"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // mockProxyConfigurer implements provider.ProxyConfigurer for testing.

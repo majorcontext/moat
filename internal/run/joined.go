@@ -9,7 +9,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // attachedAgentsDir is where per-join liveness entries live for a run.

@@ -3,8 +3,8 @@ package cli
 import (
 	"fmt"
 
-	"github.com/majorcontext/moat/internal/config"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
 )
 
 func newProfileCommand() *cobra.Command {

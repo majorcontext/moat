@@ -1,8 +1,8 @@
 package oauth
 
 import (
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/mcpcatalog"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/mcpcatalog"
 )
 
 // LookupServerURL returns the well-known MCP server URL for a named OAuth

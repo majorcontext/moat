@@ -3,7 +3,7 @@ package meta
 import (
 	"time"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // Metadata keys stored in Credential.Metadata.

@@ -1,6 +1,6 @@
 package gemini
 
-import "github.com/majorcontext/moat/internal/credential"
+import "go.majorcontext.com/moat/internal/credential"
 
 const (
 	// GeminiInitMountPath is where the staging directory is mounted in containers.

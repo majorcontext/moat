@@ -10,11 +10,11 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/majorcontext/gatekeeper/proxy"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/gatekeeper/proxy"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 //go:embed defaults/*.yaml

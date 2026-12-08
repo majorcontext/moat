@@ -1,6 +1,6 @@
 package claude
 
-import "github.com/majorcontext/moat/internal/provider"
+import "go.majorcontext.com/moat/internal/provider"
 
 // JoinCommand builds the in-container command for a joined claude session.
 // Mirrors the BuildCommand closure in runClaudeCode (cli.go). Joined sessions

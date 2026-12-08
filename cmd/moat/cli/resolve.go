@@ -7,8 +7,8 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/term"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/term"
 )
 
 // resolveRunArg resolves a user-provided argument (name or ID) to one or more

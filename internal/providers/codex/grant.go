@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // SubscriptionAuth is the encrypted payload stored for a Codex subscription.

@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/gatekeeper/proxy"
+	"go.majorcontext.com/gatekeeper/proxy"
 )
 
 func TestReverseProxy(t *testing.T) {

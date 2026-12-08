@@ -9,7 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/majorcontext/moat/internal/system"
+	"go.majorcontext.com/moat/internal/system"
 )
 
 var cleanTempCmd = &cobra.Command{

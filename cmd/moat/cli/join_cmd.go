@@ -13,11 +13,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/term"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/term"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 var (

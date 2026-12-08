@@ -5,7 +5,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // OAuthEndpointWorkarounds defines OAuth API endpoints that require response

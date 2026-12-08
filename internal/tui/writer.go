@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/charmbracelet/x/vt"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/term"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/term"
 )
 
 // appleContainerReadyMarker is printed by Apple's container CLI when the

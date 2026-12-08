@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/majorcontext/moat/internal/container"
+	"go.majorcontext.com/moat/internal/container"
 )
 
 // codexSessionMountForWorkspace fails closed when persistence is required but

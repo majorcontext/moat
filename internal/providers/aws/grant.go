@@ -11,9 +11,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/provider/util"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider/util"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // Metadata keys for AWS credentials.

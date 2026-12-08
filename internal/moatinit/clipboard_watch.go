@@ -14,7 +14,7 @@ import (
 	"github.com/jezek/xgb"
 	"github.com/jezek/xgb/xfixes"
 	"github.com/jezek/xgb/xproto"
-	"github.com/majorcontext/moat/internal/clipboardwire"
+	"go.majorcontext.com/moat/internal/clipboardwire"
 )
 
 // WatchClipboard streams future X11 CLIPBOARD changes to the attached host.

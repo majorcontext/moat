@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/cli"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/cli"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 type mockProxyConfigurer struct {

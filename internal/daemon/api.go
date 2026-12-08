@@ -20,8 +20,8 @@
 package daemon
 
 import (
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/netrules"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/netrules"
 )
 
 // CredentialSpec describes a credential to inject for a host.

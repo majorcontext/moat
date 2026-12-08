@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/tui"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/tui"
 )
 
 // =============================================================================

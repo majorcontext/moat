@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // persistedRunInfo holds a loaded run's metadata and store, ready for container state reconciliation.

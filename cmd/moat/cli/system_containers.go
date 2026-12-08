@@ -7,9 +7,9 @@ import (
 	"os"
 	"text/tabwriter"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/ui"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 var systemContainersCmd = &cobra.Command{

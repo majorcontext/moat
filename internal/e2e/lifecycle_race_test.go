@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 // newLifecycleManager returns a manager that the test closes on cleanup.

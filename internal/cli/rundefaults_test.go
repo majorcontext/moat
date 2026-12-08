@@ -4,13 +4,13 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/cli"
-	"github.com/majorcontext/moat/internal/config"
+	"go.majorcontext.com/moat/internal/cli"
+	"go.majorcontext.com/moat/internal/config"
 
 	// Registers all credential/agent providers so ExpandAgents (called inside
 	// ApplyAgentDefaults) sees a populated registry. Same pattern as
 	// agents_test.go.
-	_ "github.com/majorcontext/moat/internal/providers"
+	_ "go.majorcontext.com/moat/internal/providers"
 )
 
 // TestApplyAgentDefaultsDefaultsGrantsAndCommand covers the no-override path:

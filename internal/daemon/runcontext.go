@@ -11,13 +11,13 @@ import (
 	"sync"
 	"time"
 
-	keeplib "github.com/majorcontext/keep"
+	keeplib "go.majorcontext.com/keep"
 
-	"github.com/majorcontext/gatekeeper/proxy"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/netrules"
+	"go.majorcontext.com/gatekeeper/proxy"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/netrules"
 )
 
 // CredentialEntry holds a credential header for proxy injection.

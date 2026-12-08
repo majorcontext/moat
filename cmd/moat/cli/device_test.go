@@ -9,7 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/majorcontext/moat/internal/serialdev"
+	"go.majorcontext.com/moat/internal/serialdev"
 )
 
 func esp32() serialdev.Device {

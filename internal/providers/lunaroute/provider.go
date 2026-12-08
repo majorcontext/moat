@@ -3,7 +3,7 @@ package lunaroute
 import (
 	"path/filepath"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 const (

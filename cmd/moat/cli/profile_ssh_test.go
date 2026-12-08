@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
 	"golang.org/x/crypto/ssh/agent"
 )
 

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // uuidPattern matches a lowercase UUID (e.g., "b281f735-7d2b-4979-95de-0e2a7a9c2315").

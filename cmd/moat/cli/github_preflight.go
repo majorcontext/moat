@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/githubscope"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/githubscope"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // githubPreflight carries what preflightGitHubScope needs besides the run.

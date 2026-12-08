@@ -6,8 +6,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/container"
-	"github.com/majorcontext/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/container"
+	"go.majorcontext.com/moat/internal/deps"
 )
 
 // TestHasDockerDependency verifies the detection of docker dependency in a list.

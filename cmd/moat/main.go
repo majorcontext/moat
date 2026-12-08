@@ -3,8 +3,8 @@ package main
 import (
 	"os"
 
-	"github.com/majorcontext/moat/cmd/moat/cli"
-	"github.com/majorcontext/moat/internal/providers"
+	"go.majorcontext.com/moat/cmd/moat/cli"
+	"go.majorcontext.com/moat/internal/providers"
 )
 
 func main() {

@@ -11,10 +11,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/mcpcatalog"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/mcpcatalog"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // resolveCredName maps a grant (e.g. "oauth:notion", "github") to the

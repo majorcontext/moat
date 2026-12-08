@@ -9,10 +9,10 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
 	"github.com/moby/buildkit/client"
 	"github.com/moby/buildkit/util/progress/progressui"
 	"github.com/tonistiigi/fsutil"
+	"go.majorcontext.com/moat/internal/log"
 	"golang.org/x/sync/errgroup"
 )
 

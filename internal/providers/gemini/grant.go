@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 // Grant acquires Gemini credentials interactively or from environment.

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/credential"
 )
 
 var grantMCPCmd = &cobra.Command{

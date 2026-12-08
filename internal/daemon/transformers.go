@@ -5,8 +5,8 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/providers/claude"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/providers/claude"
 )
 
 // maxScrubBodySize is the maximum response body size to scrub for tokens.

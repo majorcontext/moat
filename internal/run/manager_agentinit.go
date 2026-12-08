@@ -13,13 +13,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/daemon"
-	"github.com/majorcontext/moat/internal/log"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/providers/claude"
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/log"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/providers/claude"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // buildLocalMCPConfig converts an agent's local MCP server specs into the

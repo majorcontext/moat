@@ -35,7 +35,7 @@ mv moat /usr/local/bin/
 Requires Go 1.25.5 or later.
 
 ```bash
-go install github.com/majorcontext/moat/cmd/moat@latest
+go install go.majorcontext.com/moat/cmd/moat@latest
 ```
 
 Ensure `$GOPATH/bin` (typically `~/go/bin`) is in your `PATH`.

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/ui"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 // TempDirPattern represents a temporary directory pattern created by moat

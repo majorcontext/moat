@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	keeplib "github.com/majorcontext/keep"
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/daemon"
-	"github.com/majorcontext/moat/internal/githubscope"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	keeplib "go.majorcontext.com/keep"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/daemon"
+	"go.majorcontext.com/moat/internal/githubscope"
 )
 
 // useTempGitHubScopeStore points the approval store at a temp file.

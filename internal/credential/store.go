@@ -15,8 +15,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/credential/keyring"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/credential/keyring"
 )
 
 // validProfileName matches alphanumeric characters, hyphens, and underscores.

@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/log"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 var revokeCmd = &cobra.Command{

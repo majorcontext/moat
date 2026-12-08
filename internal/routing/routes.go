@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // dialTimeout bounds the TCP probe used to decide whether a registered

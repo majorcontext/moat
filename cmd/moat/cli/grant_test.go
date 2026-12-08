@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/credential"
 )
 
 func TestGrantMCP(t *testing.T) {

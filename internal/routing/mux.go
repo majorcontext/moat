@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 const (

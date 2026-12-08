@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/deps"
-	"github.com/majorcontext/moat/internal/langserver"
+	"go.majorcontext.com/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/langserver"
 )
 
 // Language-server dependencies are merged into every run that enables the

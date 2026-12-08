@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/credential"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/provider/util"
+	"go.majorcontext.com/moat/internal/credential"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider/util"
 )
 
 // ctxKeyHost is the context key for the --host flag.

@@ -3,7 +3,7 @@ package meta
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider"
 )
 
 type fakeProxy struct {

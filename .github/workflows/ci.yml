@@ -137,7 +137,7 @@ jobs:
           # Build the moat binary ahead of time so TestMain doesn't need to
           # compile it (which produces no output and can appear to hang).
           mkdir -p /tmp/moat-e2e-bin
-          go build -o /tmp/moat-e2e-bin/moat github.com/majorcontext/moat/cmd/moat
+          go build -o /tmp/moat-e2e-bin/moat go.majorcontext.com/moat/cmd/moat
           echo "MOAT_EXECUTABLE=/tmp/moat-e2e-bin/moat" >> "$GITHUB_ENV"
           # Pre-compile the test binary so `go test` doesn't hang during
           # compilation (which produces no output and bypasses -timeout).

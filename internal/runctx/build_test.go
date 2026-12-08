@@ -3,8 +3,8 @@ package runctx
 import (
 	"testing"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/netrules"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/netrules"
 )
 
 func TestBuildFromConfig(t *testing.T) {

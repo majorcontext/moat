@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/provider/util"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/provider/util"
 )
 
 // Grant acquires GitHub credentials interactively or from environment.

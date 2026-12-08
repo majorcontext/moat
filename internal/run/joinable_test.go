@@ -6,9 +6,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/majorcontext/moat/internal/deps"
-	"github.com/majorcontext/moat/internal/provider"
-	"github.com/majorcontext/moat/internal/storage"
+	"go.majorcontext.com/moat/internal/deps"
+	"go.majorcontext.com/moat/internal/provider"
+	"go.majorcontext.com/moat/internal/storage"
 )
 
 func TestComputeJoinableAgents(t *testing.T) {

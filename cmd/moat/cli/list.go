@@ -9,11 +9,11 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/majorcontext/moat/internal/config"
-	"github.com/majorcontext/moat/internal/routing"
-	"github.com/majorcontext/moat/internal/run"
-	"github.com/majorcontext/moat/internal/ui"
 	"github.com/spf13/cobra"
+	"go.majorcontext.com/moat/internal/config"
+	"go.majorcontext.com/moat/internal/routing"
+	"go.majorcontext.com/moat/internal/run"
+	"go.majorcontext.com/moat/internal/ui"
 )
 
 var listCmd = &cobra.Command{

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/moat/internal/log"
+	"go.majorcontext.com/moat/internal/log"
 )
 
 // containerIPMaxAttempts bounds how many times getContainerIP polls for a
