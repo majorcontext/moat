@@ -153,17 +153,22 @@ hooks:
   pre_run: npm install && npm run build
 ```
 
-YAML block scalars also work. Lines are joined with `&&` automatically:
+For longer setup, use a YAML block scalar. Moat runs a multi-line build hook as a shell script with `sh -e`, so it stops at the first failing command, and shell constructs such as `case`, `if`, loops, comments, and `\` line continuations work as they would in a script file:
 
 ```yaml
 hooks:
   post_build_root: |
     apt-get update -qq
     apt-get install -y -qq figlet
-    apt-get clean
+    case "$(uname -m)" in
+      aarch64|arm64) arch=arm64 ;;
+      x86_64|amd64) arch=amd64 ;;
+      *) echo "unsupported architecture" >&2; exit 1 ;;
+    esac
+    echo "building for $arch"
 ```
 
-This produces a single `RUN` instruction equivalent to `apt-get update -qq && apt-get install -y -qq figlet && apt-get clean`. Each non-empty line becomes one command in the chain.
+The script runs with `/bin/sh` (`dash` on Debian-based images), not `bash`. A single-line hook becomes a single `RUN` instruction, unchanged.
 
 > **Note:** Git identity (`user.name` and `user.email`) is imported automatically from the host when `git` is listed as a dependency. Use a `post_build` hook only if you need to override the host identity or set other git configuration.
 
