@@ -12,7 +12,7 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 ### Fixed
 
-- Fix multi-line build hooks failing to build when they use shell compound commands — previously, moat joined each line of a `post_build_root` or `post_build` block scalar with `&&`, so a `case`, `if`, or loop produced a shell syntax error, `;;` case terminators were stripped, and `\` line continuations split one command into two. Moat now runs a multi-line build hook as a script with `sh -e`, which keeps stopping at the first failing command. Single-line hooks are unchanged. ([#NNN](https://github.com/majorcontext/moat/pull/NNN))
+- Fix multi-line build hooks failing to build when they use shell compound commands — previously, moat joined each line of a `post_build_root` or `post_build` block scalar with `&&`, so a `case`, `if`, or loop produced a shell syntax error, `;;` case terminators were stripped, and `\` line continuations split one command into two. Moat now runs a multi-line build hook as a script with `sh -e`, which keeps stopping at the first failing command. Single-line hooks are unchanged. ([#525](https://github.com/majorcontext/moat/pull/525))
 
 ## v0.10.0 — 2026-12-02
 
