@@ -1690,103 +1690,114 @@ func TestGenerateDockerfile_HooksPreRunTriggersInit(t *testing.T) {
 	}
 }
 
-func TestFormatHookCommand(t *testing.T) {
-	tests := []struct {
-		name string
-		cmd  string
-		want string
-	}{
-		{
-			name: "single line unchanged",
-			cmd:  "apt-get install -y figlet",
-			want: "apt-get install -y figlet",
+func TestGenerateDockerfile_HooksSingleLine(t *testing.T) {
+	result, err := GenerateDockerfile(nil, &ImageSpec{
+		Hooks: &HooksConfig{
+			PostBuildRoot: "  apt-get install -y figlet  \n",
+			PostBuild:     "git config --global pull.rebase true",
 		},
-		{
-			name: "multi-line joined with &&",
-			cmd:  "touch ~/foo\ntouch ~/bar",
-			want: "touch ~/foo && \\\n    touch ~/bar",
-		},
-		{
-			name: "trailing newline stripped",
-			cmd:  "touch ~/foo\ntouch ~/bar\n",
-			want: "touch ~/foo && \\\n    touch ~/bar",
-		},
-		{
-			name: "blank lines filtered",
-			cmd:  "touch ~/foo\n\ntouch ~/bar\n",
-			want: "touch ~/foo && \\\n    touch ~/bar",
-		},
-		{
-			name: "leading/trailing whitespace trimmed",
-			cmd:  "  touch ~/foo  \n  touch ~/bar  \n",
-			want: "touch ~/foo && \\\n    touch ~/bar",
-		},
-		{
-			name: "three lines",
-			cmd:  "apt-get update\napt-get install -y curl\napt-get clean",
-			want: "apt-get update && \\\n    apt-get install -y curl && \\\n    apt-get clean",
-		},
-		{
-			name: "trailing && stripped to avoid double join",
-			cmd:  "apt-get update &&\napt-get install -y curl",
-			want: "apt-get update && \\\n    apt-get install -y curl",
-		},
-		{
-			name: "trailing semicolon stripped",
-			cmd:  "echo hello;\necho world",
-			want: "echo hello && \\\n    echo world",
-		},
-		{
-			name: "trailing backslash stripped",
-			cmd:  "echo hello \\\necho world",
-			want: "echo hello && \\\n    echo world",
-		},
-		{
-			name: "trailing && backslash combination stripped",
-			cmd:  "apt-get update && \\\napt-get install -y curl",
-			want: "apt-get update && \\\n    apt-get install -y curl",
-		},
+	})
+	if err != nil {
+		t.Fatalf("GenerateDockerfile: %v", err)
 	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := formatHookCommand(tt.cmd)
-			if got != tt.want {
-				t.Errorf("formatHookCommand(%q)\ngot:  %q\nwant: %q", tt.cmd, got, tt.want)
-			}
-		})
+	for _, want := range []string{
+		"RUN apt-get install -y figlet\n",
+		"RUN git config --global pull.rebase true\n",
+	} {
+		if !strings.Contains(result.Dockerfile, want) {
+			t.Errorf("expected Dockerfile to contain %q, got:\n%s", want, result.Dockerfile)
+		}
+	}
+	for name := range result.ContextFiles {
+		if strings.HasPrefix(name, "hook-") {
+			t.Errorf("single-line hook should not produce a context file, got %q", name)
+		}
 	}
 }
 
 func TestGenerateDockerfile_HooksMultiLine(t *testing.T) {
-	// Multi-line hooks (e.g., YAML block scalars) should produce valid Dockerfiles.
-	t.Run("PostBuild", func(t *testing.T) {
-		result, err := GenerateDockerfile(nil, &ImageSpec{
-			Hooks: &HooksConfig{
-				PostBuild: "touch ~/foo\ntouch ~/bar\n",
-			},
-		})
-		if err != nil {
-			t.Fatalf("GenerateDockerfile: %v", err)
-		}
-		// Verify a single RUN instruction with && joining.
-		want := "RUN touch ~/foo && \\\n    touch ~/bar\n"
+	// Multi-line hooks (YAML block scalars) ship as scripts, verbatim, so
+	// compound commands survive. Regression: a case statement used to be
+	// flattened into "case ... in && aarch64) ...", with its ";;" stripped.
+	script := `set -e
+# comment
+case "$(uname -m)" in
+  aarch64|arm64) arch=arm64 ;;
+  *) arch=other ;;
+esac
+apt-get install -y \
+  curl
+`
+	result, err := GenerateDockerfile(nil, &ImageSpec{
+		Hooks: &HooksConfig{
+			PostBuildRoot: script,
+			PostBuild:     "touch ~/foo\ntouch ~/bar\n",
+		},
+	})
+	if err != nil {
+		t.Fatalf("GenerateDockerfile: %v", err)
+	}
+
+	if got := string(result.ContextFiles["hook-post-build-root.sh"]); got != script {
+		t.Errorf("post_build_root script not preserved verbatim:\ngot:  %q\nwant: %q", got, script)
+	}
+	if got := string(result.ContextFiles["hook-post-build.sh"]); got != "touch ~/foo\ntouch ~/bar\n" {
+		t.Errorf("post_build script = %q", got)
+	}
+
+	for _, want := range []string{
+		// Root hook: no chown.
+		"# Build hook: post_build_root\nWORKDIR /workspace\nCOPY hook-post-build-root.sh /tmp/hook-post-build-root.sh\nRUN sh -e /tmp/hook-post-build-root.sh && rm -f /tmp/hook-post-build-root.sh\n",
+		// User hook: owned by the container user so it can rm from sticky /tmp.
+		"USER moatuser\nWORKDIR /workspace\nCOPY --chown=moatuser hook-post-build.sh /tmp/hook-post-build.sh\nRUN sh -e /tmp/hook-post-build.sh && rm -f /tmp/hook-post-build.sh\nUSER root\n",
+	} {
 		if !strings.Contains(result.Dockerfile, want) {
 			t.Errorf("expected Dockerfile to contain:\n%s\ngot:\n%s", want, result.Dockerfile)
+		}
+	}
+	if strings.Contains(result.Dockerfile, "esac") {
+		t.Error("multi-line hook body leaked into the Dockerfile")
+	}
+}
+
+// TestHookScriptShellSemantics runs generated hook scripts the way the image
+// build does (sh -e) to check that compound commands work and that a failing
+// line still stops the hook, as the old && chain did.
+func TestHookScriptShellSemantics(t *testing.T) {
+	if _, err := exec.LookPath("sh"); err != nil {
+		t.Skip("sh not available")
+	}
+	run := func(t *testing.T, hook string) (string, error) {
+		t.Helper()
+		files := map[string][]byte{}
+		if hookRunInstructions("post_build", hook, "", files) == "" {
+			t.Fatal("no instructions for non-empty hook")
+		}
+		path := filepath.Join(t.TempDir(), "hook.sh")
+		if err := os.WriteFile(path, files["hook-post-build.sh"], 0o644); err != nil {
+			t.Fatal(err)
+		}
+		out, err := exec.Command("sh", "-e", path).CombinedOutput()
+		return string(out), err
+	}
+
+	t.Run("compound commands", func(t *testing.T) {
+		out, err := run(t, "x=b\ncase \"$x\" in\n  a) echo A ;;\n  b) echo B ;;\nesac\nif true; then\n  echo \\\n    yes\nfi\n")
+		if err != nil {
+			t.Fatalf("script failed: %v\n%s", err, out)
+		}
+		if out != "B\nyes\n" {
+			t.Errorf("output = %q, want %q", out, "B\nyes\n")
 		}
 	})
 
-	t.Run("PostBuildRoot", func(t *testing.T) {
-		result, err := GenerateDockerfile(nil, &ImageSpec{
-			Hooks: &HooksConfig{
-				PostBuildRoot: "apt-get update\napt-get install -y curl\n",
-			},
-		})
-		if err != nil {
-			t.Fatalf("GenerateDockerfile: %v", err)
+	t.Run("failing line stops the hook", func(t *testing.T) {
+		out, err := run(t, "echo first\nfalse\necho after\n")
+		if err == nil {
+			t.Fatalf("expected failure, got success with output %q", out)
 		}
-		want := "RUN apt-get update && \\\n    apt-get install -y curl\n"
-		if !strings.Contains(result.Dockerfile, want) {
-			t.Errorf("expected Dockerfile to contain:\n%s\ngot:\n%s", want, result.Dockerfile)
+		if strings.Contains(out, "after") {
+			t.Errorf("commands after a failing line ran: %q", out)
 		}
 	})
 }

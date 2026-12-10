@@ -1099,6 +1099,8 @@ hooks:
 
 Use for system-level setup: installing system packages, kernel tuning, modifying `/etc` files.
 
+A multi-line value (YAML block scalar) runs as a shell script with `sh -e`: it stops at the first failing command, and `case`, `if`, loops, and `\` line continuations work as in a script file. The same applies to `post_build`. See [Lifecycle hooks](/moat/guides/hooks).
+
 ### hooks.post_build
 
 Command to run as the container user (`moatuser`) during image build, after dependencies are installed. Baked into image layers and cached.

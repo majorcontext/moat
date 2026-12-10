@@ -285,7 +285,7 @@ func GenerateDockerfile(deps []Dependency, opts *ImageSpec) (*DockerfileResult, 
 	writeDynamicDeps(&b, "go packages (dynamic)", c.dynamicGo)
 
 	// User-defined build hooks
-	writeBuildHooks(&b, opts.Hooks)
+	writeBuildHooks(&b, opts.Hooks, contextFiles)
 
 	// Finalize with entrypoint and user setup
 	if err := writeEntrypoint(&b, opts, c.dockerMode, contextFiles); err != nil {
@@ -588,7 +588,12 @@ func writeSSHKnownHosts(b *strings.Builder, hosts []string) {
 // writeBuildHooks writes user-defined build hook RUN commands.
 // post_build_root runs as root, post_build runs as the container user.
 // Both run after all dependency installation is complete.
-func writeBuildHooks(b *strings.Builder, hooks *HooksConfig) {
+//
+// Multi-line hooks (YAML block scalars) are shipped as script files in the
+// build context rather than flattened into one RUN line, so shell compound
+// commands (case/if/for/while, functions), comments and backslash
+// continuations keep their meaning.
+func writeBuildHooks(b *strings.Builder, hooks *HooksConfig, contextFiles map[string][]byte) {
 	if hooks == nil {
 		return
 	}
@@ -596,53 +601,43 @@ func writeBuildHooks(b *strings.Builder, hooks *HooksConfig) {
 		return
 	}
 
-	if cmd := formatHookCommand(hooks.PostBuildRoot); cmd != "" {
+	if run := hookRunInstructions("post_build_root", hooks.PostBuildRoot, "", contextFiles); run != "" {
 		b.WriteString("# Build hook: post_build_root\n")
 		b.WriteString("WORKDIR /workspace\n")
-		b.WriteString("RUN " + cmd + "\n\n")
+		b.WriteString(run + "\n")
 	}
 
-	if cmd := formatHookCommand(hooks.PostBuild); cmd != "" {
+	if run := hookRunInstructions("post_build", hooks.PostBuild, containerUser, contextFiles); run != "" {
 		b.WriteString("# Build hook: post_build\n")
 		b.WriteString(fmt.Sprintf("USER %s\n", containerUser))
 		b.WriteString("WORKDIR /workspace\n")
-		b.WriteString("RUN " + cmd + "\n")
+		b.WriteString(run)
 		b.WriteString("USER root\n\n")
 	}
 }
 
-// formatHookCommand converts a user-provided hook string into a valid
-// Dockerfile RUN argument. Multi-line strings (e.g., from YAML block
-// scalars) are split into individual commands joined with " && ".
-func formatHookCommand(cmd string) string {
+// hookRunInstructions returns the Dockerfile instructions that execute a build
+// hook, or "" for an empty hook. A single-line hook becomes one RUN instruction
+// with the command verbatim. A multi-line hook is added to contextFiles as
+// hook-<name>.sh, COPYed into the image and run with `sh -e`, so it stops at
+// the first failing command, as a chain of && would, while the shell parses
+// the script whole. owner, when set, is the --chown user for the script, so a
+// non-root hook can remove it from the sticky /tmp afterwards.
+func hookRunInstructions(name, cmd, owner string, contextFiles map[string][]byte) string {
 	cmd = strings.TrimSpace(cmd)
+	if cmd == "" {
+		return ""
+	}
 	if !strings.Contains(cmd, "\n") {
-		return cmd
+		return "RUN " + cmd + "\n"
 	}
-	var lines []string
-	for _, line := range strings.Split(cmd, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
-		// Strip trailing shell operators so joining with && is idempotent.
-		// Loop until stable to handle combinations like "&& \".
-		for {
-			trimmed := strings.TrimRight(line, " ")
-			trimmed = strings.TrimSuffix(trimmed, "&&")
-			trimmed = strings.TrimSuffix(trimmed, ";")
-			trimmed = strings.TrimSuffix(trimmed, `\`)
-			trimmed = strings.TrimRight(trimmed, " ")
-			if trimmed == line {
-				break
-			}
-			line = trimmed
-		}
-		if line != "" {
-			lines = append(lines, line)
-		}
+	file := "hook-" + strings.ReplaceAll(name, "_", "-") + ".sh"
+	contextFiles[file] = []byte(cmd + "\n")
+	chown := ""
+	if owner != "" {
+		chown = "--chown=" + owner + " "
 	}
-	return strings.Join(lines, " && \\\n    ")
+	return fmt.Sprintf("COPY %s%s /tmp/%s\nRUN sh -e /tmp/%s && rm -f /tmp/%s\n", chown, file, file, file, file)
 }
 
 // writeEntrypoint writes the entrypoint configuration and working directory.
