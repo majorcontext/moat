@@ -8,7 +8,7 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 ### Changed
 
-- Containers use the host's time zone. Moat sets `TZ` to the zone it detects on the host, so `date` and timestamps inside a run show local time; previously containers ran in UTC. Set `TZ` in `moat.yaml` `env` or with `-e TZ=UTC` to keep UTC. ([#NNN](https://github.com/majorcontext/moat/pull/NNN))
+- Containers use the host's time zone. Moat sets `TZ` to the zone it detects on the host, so `date` and timestamps inside a run show local time; previously containers ran in UTC. Set `TZ` in `moat.yaml` `env` or with `-e TZ=UTC` to keep UTC. ([#528](https://github.com/majorcontext/moat/pull/528))
 
 ## v0.11.1 — 2026-12-09
 
