@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 
+	"go.majorcontext.com/moat/internal/image"
 	"go.majorcontext.com/moat/internal/log"
 )
 
@@ -144,4 +145,21 @@ func tzifFooterRule(data []byte) string {
 		return ""
 	}
 	return rule
+}
+
+// timezoneEnvForImage adjusts the host TZ entry at env[tzIndex] for the image
+// the run uses. The unbuilt default image ships no zone files, so libc there
+// ignores a zone name and falls back to UTC with a garbled abbreviation; the
+// entry becomes the zone's POSIX rule from ruleFor, or is removed when there
+// is no rule. Other images keep the zone name. A tzIndex of -1 means no host
+// entry was added. Later TZ entries (profile, moat.yaml, -e) are untouched.
+func timezoneEnvForImage(env []string, tzIndex int, img string, ruleFor func(string) string) []string {
+	if tzIndex < 0 || tzIndex >= len(env) || img != image.DefaultImage {
+		return env
+	}
+	if rule := ruleFor(env[tzIndex]); rule != "" {
+		env[tzIndex] = "TZ=" + rule
+		return env
+	}
+	return append(env[:tzIndex], env[tzIndex+1:]...)
 }

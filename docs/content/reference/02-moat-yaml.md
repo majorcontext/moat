@@ -480,7 +480,7 @@ Values must be strings. Quote numeric values.
 
 #### Time zone
 
-Moat sets `TZ` in the container to the host's time zone, so `date` and other programs in the container show local time instead of UTC. When the host's `TZ` variable is set, Moat uses it. Otherwise Moat reads the zone from the `/etc/localtime` link, then from `/etc/timezone`. If Moat finds no valid zone, `TZ` is not set and the container uses UTC.
+Moat sets `TZ` in the container to the host's time zone, so `date` and other programs in the container show local time instead of UTC. When the host's `TZ` variable is set, Moat uses it: a zone name or a POSIX rule is passed as is, and a path into a `zoneinfo` directory, such as `:/usr/share/zoneinfo/Asia/Tokyo`, is passed as the zone name. Otherwise Moat reads the zone from the `/etc/localtime` link, then from `/etc/timezone`. If Moat finds no valid zone, `TZ` is not set and the container uses UTC.
 
 Set `TZ` in `env` or with `-e` to override it:
 
@@ -489,7 +489,7 @@ env:
   TZ: UTC
 ```
 
-Images that Moat builds include zone files, and `TZ` holds the zone name, such as `America/Los_Angeles`. When a run uses the default `ubuntu:22.04` image without a build, which has no zone files, `TZ` holds the zone's POSIX rule instead, such as `PST8PDT,M3.2.0,M11.1.0`.
+Images that Moat builds include zone files, and `TZ` holds the zone name, such as `America/Los_Angeles`. When a run uses the default `ubuntu:22.04` image without a build, which has no zone files, `TZ` holds the zone's POSIX rule instead, such as `PST8PDT,M3.2.0,M11.1.0`. A `TZ` you set yourself is passed unchanged, so on that image set a POSIX rule rather than a zone name; a zone name there gives UTC.
 
 ### secrets
 

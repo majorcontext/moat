@@ -1467,16 +1467,7 @@ region = %s
 	hasDeps := len(installableDeps) > 0
 	containerImage := image.Resolve(installableDeps, imageSpec)
 
-	// The default image ships no zone files, so libc there ignores a zone
-	// name and falls back to UTC with a garbled abbreviation. Give it the
-	// zone's POSIX rule instead, or drop TZ if the host has none.
-	if tzIndex >= 0 && containerImage == image.DefaultImage {
-		if rule := hostTimezoneRule(proxyEnv[tzIndex]); rule != "" {
-			proxyEnv[tzIndex] = "TZ=" + rule
-		} else {
-			proxyEnv = append(proxyEnv[:tzIndex], proxyEnv[tzIndex+1:]...)
-		}
-	}
+	proxyEnv = timezoneEnvForImage(proxyEnv, tzIndex, containerImage, hostTimezoneRule)
 
 	// Set agent and image for logging context
 	if opts.Config != nil && opts.Config.Agent != "" {

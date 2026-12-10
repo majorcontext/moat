@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"go.majorcontext.com/moat/internal/image"
 )
 
 func TestDetectHostTimezone(t *testing.T) {
@@ -202,5 +204,48 @@ func TestHostTimezoneRule(t *testing.T) {
 	}
 	if got := hostTimezoneRule("TZ=America/Los_Angeles"); !strings.HasPrefix(got, "PST8PDT") {
 		t.Errorf("America/Los_Angeles: got %q, want a PST8PDT rule", got)
+	}
+}
+
+func TestTimezoneEnvForImage(t *testing.T) {
+	rule := func(string) string { return "PST8PDT,M3.2.0,M11.1.0" }
+	noRule := func(string) string { return "" }
+	base := func() []string { return []string{"A=1", "TZ=America/Los_Angeles", "TZ=Europe/Paris"} }
+
+	tests := []struct {
+		name    string
+		tzIndex int
+		img     string
+		ruleFor func(string) string
+		want    []string
+	}{
+		{
+			name: "default image gets the POSIX rule", tzIndex: 1, img: image.DefaultImage, ruleFor: rule,
+			want: []string{"A=1", "TZ=PST8PDT,M3.2.0,M11.1.0", "TZ=Europe/Paris"},
+		},
+		{
+			name: "default image without a rule drops host TZ", tzIndex: 1, img: image.DefaultImage, ruleFor: noRule,
+			want: []string{"A=1", "TZ=Europe/Paris"},
+		},
+		{
+			name: "built image keeps the zone name", tzIndex: 1, img: "moat/run:abc123", ruleFor: rule,
+			want: base(),
+		},
+		{
+			name: "no host entry leaves env alone", tzIndex: -1, img: image.DefaultImage, ruleFor: rule,
+			want: base(),
+		},
+		{
+			name: "out-of-range index leaves env alone", tzIndex: 9, img: image.DefaultImage, ruleFor: rule,
+			want: base(),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := timezoneEnvForImage(base(), tt.tzIndex, tt.img, tt.ruleFor)
+			if strings.Join(got, "|") != strings.Join(tt.want, "|") {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
 	}
 }
