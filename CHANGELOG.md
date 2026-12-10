@@ -6,6 +6,14 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 ## Unreleased
 
+## v0.11.1 — 2026-12-09
+
+Fixes multi-line build hooks that use shell compound commands such as `case`, `if`, or loops, which failed to build in v0.11.0 and earlier.
+
+### Fixed
+
+- Fix multi-line build hooks failing to build when they use shell compound commands — previously, moat joined each line of a `post_build_root` or `post_build` block scalar with `&&`, so a `case`, `if`, or loop produced a shell syntax error, `;;` case terminators were stripped, and `\` line continuations split one command into two. Moat now runs a multi-line build hook as a script with `sh -e`, which keeps stopping at the first failing command. Single-line hooks are unchanged. ([#525](https://github.com/majorcontext/moat/pull/525))
+
 ## v0.11.0 — 2026-12-08
 
 Moves the Go module path to `go.majorcontext.com/moat` and requires a trusted key to verify audit attestations. Versions under `github.com/majorcontext/moat` end at v0.10.0.
@@ -17,10 +25,6 @@ Moves the Go module path to `go.majorcontext.com/moat` and requires a trusted ke
 ### Security
 
 - Fix audit attestation verification accepting a signature from any key — previously, `moat audit` and `moat audit verify` checked each attestation against the public key stored inside it, so an attacker who could edit the audit database or a proof bundle could re-sign the checkpoint with their own key and pass verification. Attestations are now checked against a key you supply with `--trusted-key`. A run or bundle that has attestations fails verification when no trusted key is given or when the signer is a different key. Action required: pass `--trusted-key <file>` to `moat audit` and `moat audit verify`. ([#522](https://github.com/majorcontext/moat/pull/522))
-
-### Fixed
-
-- Fix multi-line build hooks failing to build when they use shell compound commands — previously, moat joined each line of a `post_build_root` or `post_build` block scalar with `&&`, so a `case`, `if`, or loop produced a shell syntax error, `;;` case terminators were stripped, and `\` line continuations split one command into two. Moat now runs a multi-line build hook as a script with `sh -e`, which keeps stopping at the first failing command. Single-line hooks are unchanged. ([#525](https://github.com/majorcontext/moat/pull/525))
 
 ## v0.10.0 — 2026-12-02
 
