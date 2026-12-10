@@ -1055,6 +1055,17 @@ region = %s
 	needsProxy := r.ProxyAuthToken != ""
 	networkMode, extraHosts := m.resolveNetworkConfig(len(ports) > 0, needsProxy, hostNet, hostAddr)
 
+	// Pass the host's time zone so the container reports local time instead
+	// of UTC. Added before every configured env layer, so TZ from a profile,
+	// moat.yaml or -e overrides it.
+	// tzIndex records where, so a run on the default image can swap in a
+	// POSIX rule once the image is known.
+	tzIndex := -1
+	if tz := hostTimezoneEnv(); tz != nil {
+		tzIndex = len(proxyEnv)
+		proxyEnv = append(proxyEnv, tz...)
+	}
+
 	// Add the active credential profile's env vars. First of the three env
 	// layers, so moat.yaml and -e both override them: a profile carries the
 	// settings that go with an identity, not with a project.
@@ -1455,6 +1466,17 @@ region = %s
 	// Resolve container image based on dependencies and image spec
 	hasDeps := len(installableDeps) > 0
 	containerImage := image.Resolve(installableDeps, imageSpec)
+
+	// The default image ships no zone files, so libc there ignores a zone
+	// name and falls back to UTC with a garbled abbreviation. Give it the
+	// zone's POSIX rule instead, or drop TZ if the host has none.
+	if tzIndex >= 0 && containerImage == image.DefaultImage {
+		if rule := hostTimezoneRule(proxyEnv[tzIndex]); rule != "" {
+			proxyEnv[tzIndex] = "TZ=" + rule
+		} else {
+			proxyEnv = append(proxyEnv[:tzIndex], proxyEnv[tzIndex+1:]...)
+		}
+	}
 
 	// Set agent and image for logging context
 	if opts.Config != nil && opts.Config.Agent != "" {

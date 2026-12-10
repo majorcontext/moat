@@ -478,6 +478,19 @@ env:
 
 Values must be strings. Quote numeric values.
 
+#### Time zone
+
+Moat sets `TZ` in the container to the host's time zone, so `date` and other programs in the container show local time instead of UTC. When the host's `TZ` variable is set, Moat uses it. Otherwise Moat reads the zone from the `/etc/localtime` link, then from `/etc/timezone`. If Moat finds no valid zone, `TZ` is not set and the container uses UTC.
+
+Set `TZ` in `env` or with `-e` to override it:
+
+```yaml
+env:
+  TZ: UTC
+```
+
+Images that Moat builds include zone files, and `TZ` holds the zone name, such as `America/Los_Angeles`. When a run uses the default `ubuntu:22.04` image without a build, which has no zone files, `TZ` holds the zone's POSIX rule instead, such as `PST8PDT,M3.2.0,M11.1.0`.
+
 ### secrets
 
 Environment variables resolved from external backends.

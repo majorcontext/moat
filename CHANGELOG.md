@@ -6,6 +6,10 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 ## Unreleased
 
+### Changed
+
+- Containers use the host's time zone. Moat sets `TZ` to the zone it detects on the host, so `date` and timestamps inside a run show local time; previously containers ran in UTC. Set `TZ` in `moat.yaml` `env` or with `-e TZ=UTC` to keep UTC. ([#NNN](https://github.com/majorcontext/moat/pull/NNN))
+
 ## v0.11.1 — 2026-12-09
 
 Fixes multi-line build hooks that use shell compound commands such as `case`, `if`, or loops, which failed to build in v0.11.0 and earlier.
