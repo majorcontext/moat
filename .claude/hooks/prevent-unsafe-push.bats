@@ -104,3 +104,20 @@ run_hook() {
   result="$(run_hook '{"tool_name":"Bash","tool_input":{"command":"git push -u origin feat/main-menu"}}')" || status=$?
   [ "${status:-0}" -eq 0 ]
 }
+
+@test "blocks quoted main and quoted +refspec" {
+  result="$(run_hook '{"tool_name":"Bash","tool_input":{"command":"git push origin \"main\""}}')" || status=$?
+  [ "${status:-0}" -eq 2 ]
+  [[ "$result" == *"Direct push to main is not allowed"* ]]
+  unset status
+  result="$(run_hook "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git push origin '+my-feature'\"}}")" || status=$?
+  [ "${status:-0}" -eq 2 ]
+  [[ "$result" == *"Force push is not allowed"* ]]
+}
+
+@test "allows a + after the push command ends" {
+  result="$(run_hook '{"tool_name":"Bash","tool_input":{"command":"git push origin my-feature && echo +1"}}')" || status=$?
+  [ "${status:-0}" -eq 0 ]
+  result="$(run_hook '{"tool_name":"Bash","tool_input":{"command":"(git push origin my-feature) | grep +x"}}')" || status=$?
+  [ "${status:-0}" -eq 0 ]
+}
