@@ -78,3 +78,29 @@ run_hook() {
   [ "${status:-0}" -eq 2 ]
   [[ "$result" == *"Force push is not allowed"* ]]
 }
+
+# --- Blocked: refspec forms ---
+
+@test "blocks push to main via HEAD:main refspec" {
+  result="$(run_hook '{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD:main"}}')" || status=$?
+  [ "${status:-0}" -eq 2 ]
+  [[ "$result" == *"Direct push to main is not allowed"* ]]
+}
+
+@test "blocks push to main via refs/heads/main" {
+  result="$(run_hook '{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD:refs/heads/main"}}')" || status=$?
+  [ "${status:-0}" -eq 2 ]
+}
+
+@test "blocks force push via +refspec" {
+  result="$(run_hook '{"tool_name":"Bash","tool_input":{"command":"git push origin +my-feature"}}')" || status=$?
+  [ "${status:-0}" -eq 2 ]
+  [[ "$result" == *"Force push is not allowed"* ]]
+}
+
+@test "allows HEAD:feature refspec and branch names containing main" {
+  result="$(run_hook '{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD:my-feature"}}')" || status=$?
+  [ "${status:-0}" -eq 0 ]
+  result="$(run_hook '{"tool_name":"Bash","tool_input":{"command":"git push -u origin feat/main-menu"}}')" || status=$?
+  [ "${status:-0}" -eq 0 ]
+}

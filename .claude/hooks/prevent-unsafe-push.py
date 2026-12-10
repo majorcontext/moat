@@ -20,12 +20,12 @@ def main():
         sys.exit(0)
 
     # Block force push (--force or -f, but not --force-with-lease)
-    if re.search(r"\bgit\s+push\b.*(\s+--force(?!-with-lease)\b|\s+-f\b)", command):
+    if re.search(r"\bgit\s+push\b.*(\s+--force(?!-with-lease)\b|\s+-f\b|\s\+\S)", command):
         print("Force push is not allowed. Use --force-with-lease if necessary.", file=sys.stderr)
         sys.exit(2)
 
     # Block push to main
-    if re.search(r"\bgit\s+push\b.*\s+main\b", command):
+    if re.search(r"\bgit\s+push\b.*(\s|:|refs/heads/)main\b", command):
         print("Direct push to main is not allowed. Create a pull request instead.", file=sys.stderr)
         sys.exit(2)
 
