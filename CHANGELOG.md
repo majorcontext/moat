@@ -10,6 +10,10 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 - Containers use the host's time zone. Moat sets `TZ` to the zone it detects on the host, so `date` and timestamps inside a run show local time; previously containers ran in UTC. Set `TZ` in `moat.yaml` `env` or with `-e TZ=UTC` to keep UTC. ([#528](https://github.com/majorcontext/moat/pull/528))
 
+### Security
+
+- Upgrade dependencies to clear 18 security advisories — `containerd/v2` (→2.2.10), `go-git/v5` (→5.19.2), `go-billy/v5` (→5.9.0), `moby/buildkit` (→0.31.1), and `golang.org/x/image` (→0.41.0). No user action required. Five `docker/docker` advisories remain open because no upstream fix exists. ([#529](https://github.com/majorcontext/moat/pull/529))
+
 ## v0.11.1 — 2026-12-09
 
 Fixes multi-line build hooks that use shell compound commands such as `case`, `if`, or loops, which failed to build in v0.11.0 and earlier.
