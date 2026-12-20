@@ -7,9 +7,8 @@ import (
 	"sort"
 	"time"
 
-	dockercontainer "github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/client"
-	"github.com/docker/docker/pkg/stdcopy"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/client"
 )
 
 // dockerServiceManager implements ServiceManager using Docker sidecars.
@@ -50,7 +49,7 @@ func (m *dockerServiceManager) CheckReady(ctx context.Context, info ServiceInfo)
 
 	cmd := resolvePlaceholders(info.ReadinessCmd, info.Env, info.PasswordEnv)
 
-	execCreateResp, err := m.cli.ContainerExecCreate(ctx, info.ID, dockercontainer.ExecOptions{
+	execCreateResp, err := m.cli.ExecCreate(ctx, info.ID, client.ExecCreateOptions{
 		Cmd:          []string{"sh", "-c", cmd},
 		AttachStdout: true,
 		AttachStderr: true,
@@ -59,7 +58,7 @@ func (m *dockerServiceManager) CheckReady(ctx context.Context, info ServiceInfo)
 		return fmt.Errorf("creating exec for readiness check: %w", err)
 	}
 
-	resp, err := m.cli.ContainerExecAttach(ctx, execCreateResp.ID, dockercontainer.ExecAttachOptions{})
+	resp, err := m.cli.ExecAttach(ctx, execCreateResp.ID, client.ExecAttachOptions{})
 	if err != nil {
 		return fmt.Errorf("attaching to readiness check: %w", err)
 	}
@@ -72,7 +71,7 @@ func (m *dockerServiceManager) CheckReady(ctx context.Context, info ServiceInfo)
 	var exitCode int
 	complete := false
 	for attempt := 0; attempt < 3; attempt++ {
-		execInspect, err := m.cli.ContainerExecInspect(ctx, execCreateResp.ID)
+		execInspect, err := m.cli.ExecInspect(ctx, execCreateResp.ID, client.ExecInspectOptions{})
 		if err != nil {
 			return fmt.Errorf("inspecting readiness check: %w", err)
 		}
@@ -97,13 +96,14 @@ func (m *dockerServiceManager) CheckReady(ctx context.Context, info ServiceInfo)
 
 // StopService force-removes the service container.
 func (m *dockerServiceManager) StopService(ctx context.Context, info ServiceInfo) error {
-	return m.cli.ContainerRemove(ctx, info.ID, dockercontainer.RemoveOptions{Force: true})
+	_, err := m.cli.ContainerRemove(ctx, info.ID, client.ContainerRemoveOptions{Force: true})
+	return err
 }
 
 // ProvisionService executes commands sequentially inside the service container.
 func (m *dockerServiceManager) ProvisionService(ctx context.Context, info ServiceInfo, cmds []string, stdout io.Writer) error {
 	for _, cmd := range cmds {
-		execCreateResp, err := m.cli.ContainerExecCreate(ctx, info.ID, dockercontainer.ExecOptions{
+		execCreateResp, err := m.cli.ExecCreate(ctx, info.ID, client.ExecCreateOptions{
 			Cmd:          []string{"sh", "-c", cmd},
 			AttachStdout: true,
 			AttachStderr: true,
@@ -112,7 +112,7 @@ func (m *dockerServiceManager) ProvisionService(ctx context.Context, info Servic
 			return fmt.Errorf("creating exec for provision command %q: %w", cmd, err)
 		}
 
-		resp, err := m.cli.ContainerExecAttach(ctx, execCreateResp.ID, dockercontainer.ExecAttachOptions{})
+		resp, err := m.cli.ExecAttach(ctx, execCreateResp.ID, client.ExecAttachOptions{})
 		if err != nil {
 			return fmt.Errorf("attaching to provision command %q: %w", cmd, err)
 		}
@@ -124,7 +124,7 @@ func (m *dockerServiceManager) ProvisionService(ctx context.Context, info Servic
 		var exitCode int
 		complete := false
 		for attempt := 0; attempt < 3; attempt++ {
-			execInspect, err := m.cli.ContainerExecInspect(ctx, execCreateResp.ID)
+			execInspect, err := m.cli.ExecInspect(ctx, execCreateResp.ID, client.ExecInspectOptions{})
 			if err != nil {
 				return fmt.Errorf("inspecting provision command %q: %w", cmd, err)
 			}

@@ -13,6 +13,7 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 ### Security
 
 - Upgrade dependencies to clear 18 security advisories — `containerd/v2` (→2.2.10), `go-git/v5` (→5.19.2), `go-billy/v5` (→5.9.0), `moby/buildkit` (→0.31.1), and `golang.org/x/image` (→0.41.0). No user action required. Five `docker/docker` advisories remain open because no upstream fix exists. ([#529](https://github.com/majorcontext/moat/pull/529))
+- Replace the `github.com/docker/docker` client with the `github.com/moby/moby/client` and `github.com/moby/moby/api` modules, which clears the five open `docker/docker` advisories. No user action required for Docker Engine 19.03 (API 1.40) or newer; older engines are no longer supported. ([#530](https://github.com/majorcontext/moat/pull/530))
 
 ## v0.11.1 — 2026-12-09
 

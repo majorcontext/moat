@@ -14,9 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types/mount"
-	"github.com/docker/docker/api/types/network"
-	"github.com/docker/docker/client"
+	"github.com/moby/moby/api/types/mount"
+	"github.com/moby/moby/client"
 )
 
 func TestBuildContainerMounts_TmpfsWritableAndExec(t *testing.T) {
@@ -123,7 +122,7 @@ func TestVolumeOwnershipPlan(t *testing.T) {
 func TestVolumeOwnershipHelperConfig(t *testing.T) {
 	cmd := []string{"chown", "1000:1000", "/moat-vol/0"}
 	c := volumeOwnershipHelperConfig(Config{Image: "moat/run:test"}, cmd)
-	if !reflect.DeepEqual([]string(c.Entrypoint), cmd) {
+	if !reflect.DeepEqual(c.Entrypoint, cmd) {
 		t.Errorf("Entrypoint = %#v, want %#v (chown must override the image ENTRYPOINT)", c.Entrypoint, cmd)
 	}
 	if len(c.Cmd) != 0 {
@@ -312,12 +311,12 @@ func TestDockerRuntime_CreateNetwork(t *testing.T) {
 	}
 
 	// Verify network exists
-	inspect, err := rt.cli.NetworkInspect(ctx, networkID, network.InspectOptions{})
+	inspect, err := rt.cli.NetworkInspect(ctx, networkID, client.NetworkInspectOptions{})
 	if err != nil {
 		t.Fatalf("network not created: %v", err)
 	}
-	if inspect.Name != networkName {
-		t.Errorf("network name: got %q, want %q", inspect.Name, networkName)
+	if inspect.Network.Name != networkName {
+		t.Errorf("network name: got %q, want %q", inspect.Network.Name, networkName)
 	}
 }
 
@@ -343,7 +342,7 @@ func TestDockerRuntime_RemoveNetwork(t *testing.T) {
 	}
 
 	// Verify network is gone
-	_, err = rt.cli.NetworkInspect(ctx, networkID, network.InspectOptions{})
+	_, err = rt.cli.NetworkInspect(ctx, networkID, client.NetworkInspectOptions{})
 	if err == nil {
 		t.Fatal("network still exists after removal")
 	}
@@ -415,7 +414,7 @@ func TestDockerRuntime_RemoveNetwork_ActiveEndpoints(t *testing.T) {
 	}
 
 	// Verify network is gone
-	_, err = rt.cli.NetworkInspect(ctx, networkID, network.InspectOptions{})
+	_, err = rt.cli.NetworkInspect(ctx, networkID, client.NetworkInspectOptions{})
 	if err == nil {
 		t.Fatal("network still exists after force removal")
 	}
@@ -466,7 +465,7 @@ func TestDockerRuntime_ForceRemoveNetwork(t *testing.T) {
 	}
 
 	// Verify network is gone
-	_, err = rt.cli.NetworkInspect(ctx, networkID, network.InspectOptions{})
+	_, err = rt.cli.NetworkInspect(ctx, networkID, client.NetworkInspectOptions{})
 	if err == nil {
 		t.Fatal("network still exists after force removal")
 	}
@@ -571,19 +570,19 @@ func TestDockerRuntime_StartSidecar(t *testing.T) {
 	}
 
 	// Verify container is running
-	inspect, err := rt.cli.ContainerInspect(ctx, containerID)
+	inspect, err := rt.cli.ContainerInspect(ctx, containerID, client.ContainerInspectOptions{})
 	if err != nil {
 		t.Fatalf("container not created: %v", err)
 	}
-	if !inspect.State.Running {
+	if !inspect.Container.State.Running {
 		t.Error("container is not running")
 	}
-	if inspect.Config.Hostname != "testsidecar" {
-		t.Errorf("hostname: got %q, want %q", inspect.Config.Hostname, "testsidecar")
+	if inspect.Container.Config.Hostname != "testsidecar" {
+		t.Errorf("hostname: got %q, want %q", inspect.Container.Config.Hostname, "testsidecar")
 	}
 
 	// Verify attached to network
-	if _, ok := inspect.NetworkSettings.Networks[networkName]; !ok {
+	if _, ok := inspect.Container.NetworkSettings.Networks[networkName]; !ok {
 		t.Errorf("container not attached to network %q", networkName)
 	}
 }
@@ -709,7 +708,7 @@ func TestDockerRuntime_BuildImage_PathSelection(t *testing.T) {
 
 			// Create a Docker client pointing to a non-existent socket.
 			// This avoids nil-pointer panics and produces proper errors from each path.
-			cli, err := client.NewClientWithOpts(client.WithHost("unix:///nonexistent.sock"))
+			cli, err := client.New(client.WithHost("unix:///nonexistent.sock"))
 			if err != nil {
 				t.Fatalf("failed to create docker client: %v", err)
 			}
@@ -859,7 +858,7 @@ func fakeDockerAPI(t *testing.T, networkMode string) (*DockerRuntime, *atomic.Bo
 		}
 	}))
 	t.Cleanup(srv.Close)
-	cli, err := client.NewClientWithOpts(client.WithHost("tcp://"+srv.Listener.Addr().String()), client.WithVersion("1.41"))
+	cli, err := client.New(client.WithHost("tcp://"+srv.Listener.Addr().String()), client.WithAPIVersion("1.41"))
 	if err != nil {
 		t.Fatalf("creating docker client: %v", err)
 	}
