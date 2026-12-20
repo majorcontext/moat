@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/docker/docker/client"
+	"github.com/moby/moby/client"
 	"go.majorcontext.com/moat/internal/log"
 	"go.majorcontext.com/moat/internal/ui"
 )
@@ -330,18 +330,18 @@ func IsAppleSilicon() bool {
 // result after the first check. This function is kept for backward compatibility
 // with existing tests.
 func GVisorAvailable(ctx context.Context) bool {
-	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
+	cli, err := client.New(client.FromEnv)
 	if err != nil {
 		return false
 	}
 	defer cli.Close()
 
-	info, err := cli.Info(ctx)
+	info, err := cli.Info(ctx, client.InfoOptions{})
 	if err != nil {
 		return false
 	}
 
-	for name := range info.Runtimes {
+	for name := range info.Info.Runtimes {
 		if name == "runsc" {
 			return true
 		}

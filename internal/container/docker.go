@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/netip"
 	"os"
 	"path/filepath"
 	goruntime "runtime"
@@ -18,16 +19,13 @@ import (
 	"time"
 
 	"github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/build"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/api/types/mount"
-	"github.com/docker/docker/api/types/network"
-	"github.com/docker/docker/api/types/volume"
-	"github.com/docker/docker/client"
-	"github.com/docker/docker/pkg/stdcopy"
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/api/types/build"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/mount"
+	"github.com/moby/moby/api/types/network"
+	"github.com/moby/moby/client"
+	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 	"go.majorcontext.com/moat/internal/buildkit"
 	"go.majorcontext.com/moat/internal/container/output"
 	"go.majorcontext.com/moat/internal/id"
@@ -93,7 +91,7 @@ type dockerBuildManager struct {
 // If sandbox is true, requires gVisor (runsc) and fails if unavailable.
 // If sandbox is false, uses standard runc runtime with a warning.
 func NewDockerRuntime(sandbox bool) (*DockerRuntime, error) {
-	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
+	cli, err := client.New(client.FromEnv)
 	if err != nil {
 		return nil, fmt.Errorf("creating docker client: %w", err)
 	}
@@ -158,7 +156,7 @@ func (r *DockerRuntime) Type() RuntimeType {
 
 // Ping verifies the Docker daemon is accessible.
 func (r *DockerRuntime) Ping(ctx context.Context) error {
-	_, err := r.cli.Ping(ctx)
+	_, err := r.cli.Ping(ctx, client.PingOptions{})
 	if err != nil {
 		return fmt.Errorf("docker daemon not accessible: %w", err)
 	}
@@ -267,7 +265,7 @@ func (r *DockerRuntime) initNamedVolumeOwnership(ctx context.Context, cfg Config
 	// host users, which is unusual.)
 	allExist := true
 	for _, m := range helperMounts {
-		if _, err := r.cli.VolumeInspect(ctx, m.Source); err != nil {
+		if _, err := r.cli.VolumeInspect(ctx, m.Source, client.VolumeInspectOptions{}); err != nil {
 			allExist = false
 			break
 		}
@@ -276,25 +274,25 @@ func (r *DockerRuntime) initNamedVolumeOwnership(ctx context.Context, cfg Config
 		return nil
 	}
 
-	resp, err := r.cli.ContainerCreate(ctx,
-		volumeOwnershipHelperConfig(cfg, cmd),
-		&container.HostConfig{
+	resp, err := r.cli.ContainerCreate(ctx, client.ContainerCreateOptions{
+		Config: volumeOwnershipHelperConfig(cfg, cmd),
+		HostConfig: &container.HostConfig{
 			Runtime:     r.ociRuntime,
 			Mounts:      helperMounts,
 			NetworkMode: "none",
 		},
-		nil, nil, "",
-	)
+	})
 	if err != nil {
 		return fmt.Errorf("creating volume-ownership helper: %w", err)
 	}
-	defer func() { _ = r.cli.ContainerRemove(ctx, resp.ID, container.RemoveOptions{Force: true}) }() //nolint:errcheck
+	defer func() { _, _ = r.cli.ContainerRemove(ctx, resp.ID, client.ContainerRemoveOptions{Force: true}) }() //nolint:errcheck
 
-	if err := r.cli.ContainerStart(ctx, resp.ID, container.StartOptions{}); err != nil {
+	if _, err := r.cli.ContainerStart(ctx, resp.ID, client.ContainerStartOptions{}); err != nil {
 		return fmt.Errorf("starting volume-ownership helper: %w", err)
 	}
 
-	statusCh, errCh := r.cli.ContainerWait(ctx, resp.ID, container.WaitConditionNotRunning)
+	waitRes := r.cli.ContainerWait(ctx, resp.ID, client.ContainerWaitOptions{Condition: container.WaitConditionNotRunning})
+	statusCh, errCh := waitRes.Result, waitRes.Error
 	select {
 	case err := <-errCh:
 		return fmt.Errorf("waiting for volume-ownership helper: %w", err)
@@ -306,6 +304,45 @@ func (r *DockerRuntime) initNamedVolumeOwnership(ctx context.Context, cfg Config
 		return ctx.Err()
 	}
 	return nil
+}
+
+func buildPortBindings(bindings map[int]string) (network.PortSet, network.PortMap, error) {
+	if len(bindings) == 0 {
+		return nil, nil, nil
+	}
+	exposedPorts := make(network.PortSet)
+	portBindings := make(network.PortMap)
+	for containerPort, hostIP := range bindings {
+		port, err := network.ParsePort(fmt.Sprintf("%d/tcp", containerPort))
+		if err != nil {
+			return nil, nil, fmt.Errorf("invalid container port %d: %w", containerPort, err)
+		}
+		var addr netip.Addr
+		if hostIP != "" {
+			addr, err = netip.ParseAddr(hostIP)
+			if err != nil {
+				return nil, nil, fmt.Errorf("invalid host bind address %q for port %d: %w", hostIP, containerPort, err)
+			}
+		}
+		exposedPorts[port] = struct{}{}
+		portBindings[port] = []network.PortBinding{{
+			HostIP:   addr,
+			HostPort: "",
+		}}
+	}
+	return exposedPorts, portBindings, nil
+}
+
+func parseDNSServers(servers []string) ([]netip.Addr, error) {
+	addrs := make([]netip.Addr, 0, len(servers))
+	for _, server := range servers {
+		addr, err := netip.ParseAddr(server)
+		if err != nil {
+			return nil, fmt.Errorf("invalid DNS server %q: %w", server, err)
+		}
+		addrs = append(addrs, addr)
+	}
+	return addrs, nil
 }
 
 // CreateContainer creates a new Docker container.
@@ -336,19 +373,9 @@ func (r *DockerRuntime) CreateContainer(ctx context.Context, cfg Config) (string
 	}
 
 	// Build port bindings
-	var exposedPorts nat.PortSet
-	var portBindings nat.PortMap
-	if len(cfg.PortBindings) > 0 {
-		exposedPorts = make(nat.PortSet)
-		portBindings = make(nat.PortMap)
-		for containerPort, hostIP := range cfg.PortBindings {
-			port := nat.Port(fmt.Sprintf("%d/tcp", containerPort))
-			exposedPorts[port] = struct{}{}
-			portBindings[port] = []nat.PortBinding{{
-				HostIP:   hostIP,
-				HostPort: "", // Let Docker assign random port
-			}}
-		}
+	exposedPorts, portBindings, err := buildPortBindings(cfg.PortBindings)
+	if err != nil {
+		return "", err
 	}
 
 	useTTY := cfg.Interactive && cfg.Terminal != nil
@@ -363,9 +390,12 @@ func (r *DockerRuntime) CreateContainer(ctx context.Context, cfg Config) (string
 	// proxy connectivity. Overriding with Google DNS breaks this on Rancher
 	// Desktop where host-gateway maps to the wrong IP.
 	// (Apple containers handle DNS separately in apple.go.)
-	var dns []string
+	var dns []netip.Addr
 	if goruntime.GOOS == "linux" || len(cfg.DNS) > 0 {
-		dns = DefaultDNS(cfg.DNS)
+		dns, err = parseDNSServers(DefaultDNS(cfg.DNS))
+		if err != nil {
+			return "", err
+		}
 	}
 
 	// Configure resource limits
@@ -393,8 +423,8 @@ func (r *DockerRuntime) CreateContainer(ctx context.Context, cfg Config) (string
 		})
 	}
 
-	resp, err := r.cli.ContainerCreate(ctx,
-		&container.Config{
+	resp, err := r.cli.ContainerCreate(ctx, client.ContainerCreateOptions{
+		Config: &container.Config{
 			Image:      cfg.Image,
 			Cmd:        cfg.Cmd,
 			WorkingDir: cfg.WorkingDir,
@@ -407,7 +437,7 @@ func (r *DockerRuntime) CreateContainer(ctx context.Context, cfg Config) (string
 			StdinOnce:    cfg.Interactive && !useTTY,
 			ExposedPorts: exposedPorts,
 		},
-		&container.HostConfig{
+		HostConfig: &container.HostConfig{
 			ConsoleSize:  consoleSize,
 			Runtime:      r.ociRuntime, // "runsc" or "runc" or ""
 			Mounts:       mounts,
@@ -425,10 +455,8 @@ func (r *DockerRuntime) CreateContainer(ctx context.Context, cfg Config) (string
 				Ulimits:   dockerUlimits,
 			},
 		},
-		nil, // network config
-		nil, // platform
-		cfg.Name,
-	)
+		Name: cfg.Name,
+	})
 	if err != nil {
 		return "", fmt.Errorf("creating container: %w", err)
 	}
@@ -438,7 +466,7 @@ func (r *DockerRuntime) CreateContainer(ctx context.Context, cfg Config) (string
 
 // StartContainer starts an existing container.
 func (r *DockerRuntime) StartContainer(ctx context.Context, containerID string) error {
-	if err := r.cli.ContainerStart(ctx, containerID, container.StartOptions{}); err != nil {
+	if _, err := r.cli.ContainerStart(ctx, containerID, client.ContainerStartOptions{}); err != nil {
 		return fmt.Errorf("starting container: %w", err)
 	}
 	return nil
@@ -447,7 +475,7 @@ func (r *DockerRuntime) StartContainer(ctx context.Context, containerID string) 
 // VolumeCreate creates a named volume. Docker's VolumeCreate is idempotent: if a
 // volume with the same name already exists, it returns the existing volume.
 func (r *DockerRuntime) VolumeCreate(ctx context.Context, name string) error {
-	if _, err := r.cli.VolumeCreate(ctx, volume.CreateOptions{
+	if _, err := r.cli.VolumeCreate(ctx, client.VolumeCreateOptions{
 		Name:   name,
 		Labels: map[string]string{"moat": "workspace"},
 	}); err != nil {
@@ -458,7 +486,7 @@ func (r *DockerRuntime) VolumeCreate(ctx context.Context, name string) error {
 
 // VolumeRemove removes a named volume. force removes even if it appears in use.
 func (r *DockerRuntime) VolumeRemove(ctx context.Context, name string, force bool) error {
-	if err := r.cli.VolumeRemove(ctx, name, force); err != nil {
+	if _, err := r.cli.VolumeRemove(ctx, name, client.VolumeRemoveOptions{Force: force}); err != nil {
 		// Ignore "not found" - the volume may already be gone (e.g. idle GC
 		// reclaimed an orphan before `moat destroy` ran). Treating it as success
 		// keeps destroy/GC idempotent and avoids spurious warnings.
@@ -472,15 +500,15 @@ func (r *DockerRuntime) VolumeRemove(ctx context.Context, name string, force boo
 
 // VolumeList returns names of volumes whose name starts with prefix.
 func (r *DockerRuntime) VolumeList(ctx context.Context, prefix string) ([]string, error) {
-	resp, err := r.cli.VolumeList(ctx, volume.ListOptions{
-		Filters: filters.NewArgs(filters.Arg("label", "moat=workspace")),
+	resp, err := r.cli.VolumeList(ctx, client.VolumeListOptions{
+		Filters: make(client.Filters).Add("label", "moat=workspace"),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("list volumes: %w", err)
 	}
 	var names []string
-	for _, v := range resp.Volumes {
-		if v != nil && strings.HasPrefix(v.Name, prefix) {
+	for _, v := range resp.Items {
+		if strings.HasPrefix(v.Name, prefix) {
 			names = append(names, v.Name)
 		}
 	}
@@ -588,17 +616,17 @@ chmod -R go+rX /out 2>/dev/null || true`},
 
 // GetPortBindings returns the actual host ports assigned to container ports.
 func (r *DockerRuntime) GetPortBindings(ctx context.Context, containerID string) (map[int]int, error) {
-	inspect, err := r.cli.ContainerInspect(ctx, containerID)
+	inspect, err := r.cli.ContainerInspect(ctx, containerID, client.ContainerInspectOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("inspecting container: %w", err)
 	}
 
 	result := make(map[int]int)
-	for port, bindings := range inspect.NetworkSettings.Ports {
+	for port, bindings := range inspect.Container.NetworkSettings.Ports {
 		if len(bindings) == 0 {
 			continue
 		}
-		containerPort := port.Int()
+		containerPort := int(port.Num())
 		hostPort, err := strconv.Atoi(bindings[0].HostPort)
 		if err != nil {
 			continue
@@ -610,7 +638,7 @@ func (r *DockerRuntime) GetPortBindings(ctx context.Context, containerID string)
 
 // StopContainer stops a running container.
 func (r *DockerRuntime) StopContainer(ctx context.Context, containerID string) error {
-	if err := r.cli.ContainerStop(ctx, containerID, container.StopOptions{}); err != nil {
+	if _, err := r.cli.ContainerStop(ctx, containerID, client.ContainerStopOptions{}); err != nil {
 		return fmt.Errorf("stopping container: %w", err)
 	}
 	return nil
@@ -618,7 +646,8 @@ func (r *DockerRuntime) StopContainer(ctx context.Context, containerID string) e
 
 // WaitContainer blocks until the container exits.
 func (r *DockerRuntime) WaitContainer(ctx context.Context, containerID string) (int64, error) {
-	statusCh, errCh := r.cli.ContainerWait(ctx, containerID, container.WaitConditionNotRunning)
+	waitRes := r.cli.ContainerWait(ctx, containerID, client.ContainerWaitOptions{Condition: container.WaitConditionNotRunning})
+	statusCh, errCh := waitRes.Result, waitRes.Error
 	select {
 	case err := <-errCh:
 		return -1, fmt.Errorf("waiting for container: %w", err)
@@ -629,7 +658,7 @@ func (r *DockerRuntime) WaitContainer(ctx context.Context, containerID string) (
 
 // RemoveContainer removes a container.
 func (r *DockerRuntime) RemoveContainer(ctx context.Context, containerID string) error {
-	if err := r.cli.ContainerRemove(ctx, containerID, container.RemoveOptions{
+	if _, err := r.cli.ContainerRemove(ctx, containerID, client.ContainerRemoveOptions{
 		Force: true,
 	}); err != nil {
 		// Ignore "not found" errors - container may have already been removed
@@ -645,7 +674,7 @@ func (r *DockerRuntime) RemoveContainer(ctx context.Context, containerID string)
 // For non-TTY containers, the Docker multiplexed format is demuxed
 // so the returned reader produces clean text.
 func (r *DockerRuntime) ContainerLogs(ctx context.Context, containerID string) (io.ReadCloser, error) {
-	raw, err := r.cli.ContainerLogs(ctx, containerID, container.LogsOptions{
+	raw, err := r.cli.ContainerLogs(ctx, containerID, client.ContainerLogsOptions{
 		ShowStdout: true,
 		ShowStderr: true,
 		Follow:     true,
@@ -655,12 +684,12 @@ func (r *DockerRuntime) ContainerLogs(ctx context.Context, containerID string) (
 	}
 
 	// Check if container was created with TTY
-	inspect, inspectErr := r.cli.ContainerInspect(ctx, containerID)
+	inspect, inspectErr := r.cli.ContainerInspect(ctx, containerID, client.ContainerInspectOptions{})
 	if inspectErr != nil {
 		raw.Close()
 		return nil, fmt.Errorf("inspecting container for log format: %w", inspectErr)
 	}
-	if inspect.Config.Tty {
+	if inspect.Container.Config.Tty {
 		// TTY mode: logs are plain text
 		return raw, nil
 	}
@@ -683,14 +712,15 @@ func (r *DockerRuntime) ContainerLogsAll(ctx context.Context, containerID string
 	// containers it prevents reading logs before they're written.
 	waitCtx, waitCancel := context.WithTimeout(ctx, 10*time.Second)
 	defer waitCancel()
-	statusCh, errCh := r.cli.ContainerWait(waitCtx, containerID, container.WaitConditionNotRunning)
+	waitRes := r.cli.ContainerWait(waitCtx, containerID, client.ContainerWaitOptions{Condition: container.WaitConditionNotRunning})
+	statusCh, errCh := waitRes.Result, waitRes.Error
 	select {
 	case <-errCh: //nolint:errcheck // see below
 		// Ignore errors — container may already be removed
 	case <-statusCh:
 	}
 
-	reader, err := r.cli.ContainerLogs(ctx, containerID, container.LogsOptions{
+	reader, err := r.cli.ContainerLogs(ctx, containerID, client.ContainerLogsOptions{
 		ShowStdout: true,
 		ShowStderr: true,
 		Follow:     false,
@@ -701,12 +731,12 @@ func (r *DockerRuntime) ContainerLogsAll(ctx context.Context, containerID string
 	defer reader.Close()
 
 	// Check if container was created with TTY to determine if logs are multiplexed
-	inspect, err := r.cli.ContainerInspect(ctx, containerID)
+	inspect, err := r.cli.ContainerInspect(ctx, containerID, client.ContainerInspectOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("inspecting container to determine log format: %w", err)
 	}
 
-	if inspect.Config.Tty {
+	if inspect.Container.Config.Tty {
 		// TTY mode: logs are not multiplexed, read directly
 		return io.ReadAll(reader)
 	}
@@ -769,14 +799,14 @@ func (r *DockerRuntime) gvisorAvailable() bool {
 		checkCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 
-		info, err := r.cli.Info(checkCtx)
+		info, err := r.cli.Info(checkCtx, client.InfoOptions{})
 		if err != nil {
 			log.Error("gVisor availability check failed - caching as unavailable", "error", err)
 			r.gvisorAvail = false
 			return
 		}
 
-		for name := range info.Runtimes {
+		for name := range info.Info.Runtimes {
 			if name == "runsc" {
 				r.gvisorAvail = true
 				return
@@ -838,11 +868,11 @@ func (r *DockerRuntime) SetupFirewall(ctx context.Context, containerID string, p
 	// drop every outbound connection on the machine (#493). The run manager
 	// never selects host networking for a firewalled run; this guards against
 	// a regression turning into a machine-wide outage.
-	ctrInspect, err := r.cli.ContainerInspect(ctx, containerID)
+	ctrInspect, err := r.cli.ContainerInspect(ctx, containerID, client.ContainerInspectOptions{})
 	if err != nil {
 		return fmt.Errorf("inspecting container for firewall setup: %w", err)
 	}
-	if ctrInspect.HostConfig != nil && ctrInspect.HostConfig.NetworkMode.IsHost() {
+	if ctrInspect.Container.HostConfig != nil && ctrInspect.Container.HostConfig.NetworkMode.IsHost() {
 		return fmt.Errorf("refusing to install firewall rules in container %s: it uses host networking, so the rules would apply to the host's firewall", containerID)
 	}
 
@@ -923,19 +953,19 @@ func (r *DockerRuntime) SetupFirewall(ctx context.Context, containerID string, p
 		fi
 	`, proxyPort, acceptRulesFor(extraPorts, extraAddr), proxyPort, ipv6AcceptRules(extraPorts, extraAddr))
 
-	execConfig := container.ExecOptions{
+	execConfig := client.ExecCreateOptions{
 		Cmd:          []string{"sh", "-c", script},
 		AttachStdout: true,
 		AttachStderr: true,
 		User:         "root", // iptables requires root privileges
 	}
 
-	execID, err := r.cli.ContainerExecCreate(ctx, containerID, execConfig)
+	execID, err := r.cli.ExecCreate(ctx, containerID, execConfig)
 	if err != nil {
 		return fmt.Errorf("creating exec for firewall setup: %w", err)
 	}
 
-	resp, err := r.cli.ContainerExecAttach(ctx, execID.ID, container.ExecAttachOptions{})
+	resp, err := r.cli.ExecAttach(ctx, execID.ID, client.ExecAttachOptions{})
 	if err != nil {
 		return fmt.Errorf("attaching to exec for firewall setup: %w", err)
 	}
@@ -946,7 +976,7 @@ func (r *DockerRuntime) SetupFirewall(ctx context.Context, containerID string, p
 	_, _ = io.Copy(&output, resp.Reader)
 
 	// Check exit code
-	inspect, err := r.cli.ContainerExecInspect(ctx, execID.ID)
+	inspect, err := r.cli.ExecInspect(ctx, execID.ID, client.ExecInspectOptions{})
 	if err != nil {
 		return fmt.Errorf("inspecting exec for firewall setup: %w", err)
 	}
@@ -965,7 +995,7 @@ func (r *DockerRuntime) SetupFirewall(ctx context.Context, containerID string, p
 
 // Exec runs a command inside a running container.
 func (r *DockerRuntime) Exec(ctx context.Context, containerID string, cmd []string, stdin []byte, stdout, stderr io.Writer) error {
-	execConfig := container.ExecOptions{
+	execConfig := client.ExecCreateOptions{
 		Cmd:          cmd,
 		User:         "moatuser",
 		AttachStdin:  len(stdin) > 0,
@@ -973,12 +1003,12 @@ func (r *DockerRuntime) Exec(ctx context.Context, containerID string, cmd []stri
 		AttachStderr: true,
 	}
 
-	execID, err := r.cli.ContainerExecCreate(ctx, containerID, execConfig)
+	execID, err := r.cli.ExecCreate(ctx, containerID, execConfig)
 	if err != nil {
 		return fmt.Errorf("creating exec: %w", err)
 	}
 
-	resp, err := r.cli.ContainerExecAttach(ctx, execID.ID, container.ExecAttachOptions{})
+	resp, err := r.cli.ExecAttach(ctx, execID.ID, client.ExecAttachOptions{})
 	if err != nil {
 		return fmt.Errorf("attaching to exec: %w", err)
 	}
@@ -1000,7 +1030,7 @@ func (r *DockerRuntime) Exec(ctx context.Context, containerID string, cmd []stri
 	_, _ = stdcopy.StdCopy(stdout, stderr, resp.Reader)
 
 	// Check exit code
-	inspect, err := r.cli.ContainerExecInspect(ctx, execID.ID)
+	inspect, err := r.cli.ExecInspect(ctx, execID.ID, client.ExecInspectOptions{})
 	if err != nil {
 		return fmt.Errorf("inspecting exec: %w", err)
 	}
@@ -1012,21 +1042,21 @@ func (r *DockerRuntime) Exec(ctx context.Context, containerID string, cmd []stri
 
 // ExecInteractive runs a command inside a running container with a PTY.
 func (r *DockerRuntime) ExecInteractive(ctx context.Context, containerID string, cmd []string, opts ExecOptions) error {
-	execCfg := container.ExecOptions{
+	execCfg := client.ExecCreateOptions{
 		Cmd:          cmd,
 		User:         "moatuser",
-		Tty:          opts.TTY,
+		TTY:          opts.TTY,
 		AttachStdin:  opts.Stdin != nil,
 		AttachStdout: true,
 		AttachStderr: !opts.TTY, // in TTY mode stderr is merged into stdout
 	}
 
-	execID, err := r.cli.ContainerExecCreate(ctx, containerID, execCfg)
+	execID, err := r.cli.ExecCreate(ctx, containerID, execCfg)
 	if err != nil {
 		return fmt.Errorf("creating exec: %w", err)
 	}
 
-	resp, err := r.cli.ContainerExecAttach(ctx, execID.ID, container.ExecAttachOptions{Tty: opts.TTY})
+	resp, err := r.cli.ExecAttach(ctx, execID.ID, client.ExecAttachOptions{TTY: opts.TTY})
 	if err != nil {
 		return fmt.Errorf("attaching to exec: %w", err)
 	}
@@ -1034,7 +1064,7 @@ func (r *DockerRuntime) ExecInteractive(ctx context.Context, containerID string,
 
 	// Apply the initial size before output starts, then service resizes.
 	if opts.TTY && opts.InitialWidth > 0 && opts.InitialHeight > 0 {
-		_ = r.cli.ContainerExecResize(ctx, execID.ID, container.ResizeOptions{
+		_, _ = r.cli.ExecResize(ctx, execID.ID, client.ExecResizeOptions{
 			Height: opts.InitialHeight,
 			Width:  opts.InitialWidth,
 		})
@@ -1049,7 +1079,7 @@ func (r *DockerRuntime) ExecInteractive(ctx context.Context, containerID string,
 				if size.Width == 0 || size.Height == 0 {
 					continue
 				}
-				_ = r.cli.ContainerExecResize(ctx, execID.ID, container.ResizeOptions{
+				_, _ = r.cli.ExecResize(ctx, execID.ID, client.ExecResizeOptions{
 					Height: size.Height,
 					Width:  size.Width,
 				})
@@ -1092,7 +1122,7 @@ func (r *DockerRuntime) ExecInteractive(ctx context.Context, containerID string,
 		}
 	}
 
-	inspect, err := r.cli.ContainerExecInspect(ctx, execID.ID)
+	inspect, err := r.cli.ExecInspect(ctx, execID.ID, client.ExecInspectOptions{})
 	if err != nil {
 		return fmt.Errorf("inspecting exec: %w", err)
 	}
@@ -1113,7 +1143,7 @@ func (r *DockerRuntime) ensureImage(ctx context.Context, imageName string) error
 	}
 
 	output.PullingImage(imageName)
-	reader, err := r.cli.ImagePull(ctx, imageName, image.PullOptions{})
+	reader, err := r.cli.ImagePull(ctx, imageName, client.ImagePullOptions{})
 	if err != nil {
 		return fmt.Errorf("pulling image %s: %w", imageName, err)
 	}
@@ -1127,13 +1157,13 @@ func (r *DockerRuntime) ensureImage(ctx context.Context, imageName string) error
 // ListImages returns all moat-managed images.
 // Filters to images with "moat/" prefix in any tag.
 func (r *DockerRuntime) ListImages(ctx context.Context) ([]ImageInfo, error) {
-	images, err := r.cli.ImageList(ctx, image.ListOptions{})
+	images, err := r.cli.ImageList(ctx, client.ImageListOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("listing images: %w", err)
 	}
 
 	var result []ImageInfo
-	for _, img := range images {
+	for _, img := range images.Items {
 		// Check if any tag has moat/ prefix
 		for _, tag := range img.RepoTags {
 			if strings.HasPrefix(tag, "moat/") {
@@ -1153,7 +1183,7 @@ func (r *DockerRuntime) ListImages(ctx context.Context) ([]ImageInfo, error) {
 // ListContainers returns all moat containers.
 // Filters to containers whose name matches an 8-char hex run ID pattern.
 func (r *DockerRuntime) ListContainers(ctx context.Context) ([]Info, error) {
-	containers, err := r.cli.ContainerList(ctx, container.ListOptions{
+	containers, err := r.cli.ContainerList(ctx, client.ContainerListOptions{
 		All: true, // Include stopped containers
 	})
 	if err != nil {
@@ -1161,7 +1191,7 @@ func (r *DockerRuntime) ListContainers(ctx context.Context) ([]Info, error) {
 	}
 
 	var result []Info
-	for _, c := range containers {
+	for _, c := range containers.Items {
 		// Check if any name looks like a moat run ID (run_<12 hex>)
 		for _, name := range c.Names {
 			// Names have leading slash, e.g., "/run_d2d975055e71"
@@ -1171,7 +1201,7 @@ func (r *DockerRuntime) ListContainers(ctx context.Context) ([]Info, error) {
 					ID:      c.ID[:12],
 					Name:    name,
 					Image:   c.Image,
-					Status:  c.State,
+					Status:  string(c.State),
 					Created: time.Unix(c.Created, 0),
 				})
 				break
@@ -1183,7 +1213,7 @@ func (r *DockerRuntime) ListContainers(ctx context.Context) ([]Info, error) {
 
 // RemoveImage removes an image by ID or tag.
 func (r *DockerRuntime) RemoveImage(ctx context.Context, id string) error {
-	_, err := r.cli.ImageRemove(ctx, id, image.RemoveOptions{
+	_, err := r.cli.ImageRemove(ctx, id, client.ImageRemoveOptions{
 		Force:         true,
 		PruneChildren: true,
 	})
@@ -1196,22 +1226,23 @@ func (r *DockerRuntime) RemoveImage(ctx context.Context, id string) error {
 // ContainerState returns the state of a container ("running", "exited", "created", etc).
 // Returns an error if the container doesn't exist.
 func (r *DockerRuntime) ContainerState(ctx context.Context, containerID string) (string, error) {
-	inspect, err := r.cli.ContainerInspect(ctx, containerID)
+	inspect, err := r.cli.ContainerInspect(ctx, containerID, client.ContainerInspectOptions{})
 	if errdefs.IsNotFound(err) {
 		return "", fmt.Errorf("container %s: %w", containerID, os.ErrNotExist)
 	}
 	if err != nil {
 		return "", fmt.Errorf("inspecting container: %w", err)
 	}
-	return inspect.State.Status, nil
+	return string(inspect.Container.State.Status), nil
 }
 
 // ResizeTTY resizes the container's TTY to the given dimensions.
 func (r *DockerRuntime) ResizeTTY(ctx context.Context, containerID string, height, width uint) error {
-	return r.cli.ContainerResize(ctx, containerID, container.ResizeOptions{
+	_, err := r.cli.ContainerResize(ctx, containerID, client.ContainerResizeOptions{
 		Height: height,
 		Width:  width,
 	})
+	return err
 }
 
 // StartAttached starts a container with stdin/stdout/stderr already attached.
@@ -1220,7 +1251,7 @@ func (r *DockerRuntime) ResizeTTY(ctx context.Context, containerID string, heigh
 // the I/O streams are ready when the container's process begins.
 func (r *DockerRuntime) StartAttached(ctx context.Context, containerID string, opts AttachOptions) error {
 	// Attach before starting so I/O streams are ready when the process begins
-	resp, err := r.cli.ContainerAttach(ctx, containerID, container.AttachOptions{
+	resp, err := r.cli.ContainerAttach(ctx, containerID, client.ContainerAttachOptions{
 		Stream: true,
 		Stdin:  opts.Stdin != nil,
 		Stdout: opts.Stdout != nil,
@@ -1274,7 +1305,7 @@ func (r *DockerRuntime) StartAttached(ctx context.Context, containerID string, o
 	}
 
 	// Start the container now that I/O streams are ready
-	if err := r.cli.ContainerStart(ctx, containerID, container.StartOptions{}); err != nil {
+	if _, err := r.cli.ContainerStart(ctx, containerID, client.ContainerStartOptions{}); err != nil {
 		return fmt.Errorf("starting container: %w", err)
 	}
 
@@ -1316,7 +1347,7 @@ func (m *dockerNetworkManager) CreateNetwork(ctx context.Context, name string) (
 	callCtx, cancel := context.WithTimeout(ctx, networkCreateTimeout)
 	defer cancel()
 
-	resp, err := m.cli.NetworkCreate(callCtx, name, network.CreateOptions{
+	resp, err := m.cli.NetworkCreate(callCtx, name, client.NetworkCreateOptions{
 		Driver: "bridge", // Bridge network for inter-container communication
 		Labels: map[string]string{"moat.managed": "true"},
 	})
@@ -1334,7 +1365,7 @@ func (m *dockerNetworkManager) CreateNetwork(ctx context.Context, name string) (
 // Returns an error if the network has active endpoints (use ForceRemoveNetwork as fallback).
 // Does not fail if network doesn't exist.
 func (m *dockerNetworkManager) RemoveNetwork(ctx context.Context, networkID string) error {
-	err := m.cli.NetworkRemove(ctx, networkID)
+	_, err := m.cli.NetworkRemove(ctx, networkID, client.NetworkRemoveOptions{})
 	if err != nil {
 		if errdefs.IsNotFound(err) {
 			return nil
@@ -1348,7 +1379,7 @@ func (m *dockerNetworkManager) RemoveNetwork(ctx context.Context, networkID stri
 // and then removes it. This is a defense-in-depth fallback when RemoveNetwork
 // fails due to active endpoints (e.g., containers not yet fully removed).
 func (m *dockerNetworkManager) ForceRemoveNetwork(ctx context.Context, networkID string) error {
-	inspect, err := m.cli.NetworkInspect(ctx, networkID, network.InspectOptions{})
+	inspect, err := m.cli.NetworkInspect(ctx, networkID, client.NetworkInspectOptions{})
 	if err != nil {
 		if errdefs.IsNotFound(err) {
 			return nil // Already gone
@@ -1357,9 +1388,9 @@ func (m *dockerNetworkManager) ForceRemoveNetwork(ctx context.Context, networkID
 	}
 
 	// Force-disconnect all connected containers
-	for containerID := range inspect.Containers {
+	for containerID := range inspect.Network.Containers {
 		log.Debug("force-disconnecting container from network", "container", containerID, "network", networkID)
-		if disconnectErr := m.cli.NetworkDisconnect(ctx, networkID, containerID, true); disconnectErr != nil {
+		if _, disconnectErr := m.cli.NetworkDisconnect(ctx, networkID, client.NetworkDisconnectOptions{Container: containerID, Force: true}); disconnectErr != nil {
 			if !errdefs.IsNotFound(disconnectErr) {
 				log.Debug("failed to disconnect container", "container", containerID, "error", disconnectErr)
 			}
@@ -1367,7 +1398,7 @@ func (m *dockerNetworkManager) ForceRemoveNetwork(ctx context.Context, networkID
 	}
 
 	// Now remove the network
-	if removeErr := m.cli.NetworkRemove(ctx, networkID); removeErr != nil {
+	if _, removeErr := m.cli.NetworkRemove(ctx, networkID, client.NetworkRemoveOptions{}); removeErr != nil {
 		if errdefs.IsNotFound(removeErr) {
 			return nil
 		}
@@ -1378,15 +1409,15 @@ func (m *dockerNetworkManager) ForceRemoveNetwork(ctx context.Context, networkID
 
 // ListNetworks returns all moat-managed networks (those with label moat.managed=true).
 func (m *dockerNetworkManager) ListNetworks(ctx context.Context) ([]NetworkInfo, error) {
-	networks, err := m.cli.NetworkList(ctx, network.ListOptions{
-		Filters: filters.NewArgs(filters.Arg("label", "moat.managed=true")),
+	networks, err := m.cli.NetworkList(ctx, client.NetworkListOptions{
+		Filters: make(client.Filters).Add("label", "moat.managed=true"),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("listing networks: %w", err)
 	}
 
-	result := make([]NetworkInfo, 0, len(networks))
-	for _, n := range networks {
+	result := make([]NetworkInfo, 0, len(networks.Items))
+	for _, n := range networks.Items {
 		result = append(result, NetworkInfo{
 			ID:   n.ID,
 			Name: n.Name,
@@ -1397,16 +1428,14 @@ func (m *dockerNetworkManager) ListNetworks(ctx context.Context) ([]NetworkInfo,
 
 // NetworkGateway returns the IPv4 gateway for the given Docker network.
 func (m *dockerNetworkManager) NetworkGateway(ctx context.Context, networkID string) string {
-	inspect, err := m.cli.NetworkInspect(ctx, networkID, network.InspectOptions{})
+	inspect, err := m.cli.NetworkInspect(ctx, networkID, client.NetworkInspectOptions{})
 	if err != nil {
 		log.Debug("failed to inspect network for gateway", "network", networkID, "error", err)
 		return ""
 	}
-	for _, cfg := range inspect.IPAM.Config {
-		if cfg.Gateway != "" {
-			if ip := net.ParseIP(cfg.Gateway); ip != nil && ip.To4() != nil {
-				return cfg.Gateway
-			}
+	for _, cfg := range inspect.Network.IPAM.Config {
+		if gw := cfg.Gateway; gw.Is4() || gw.Is4In6() {
+			return gw.String()
 		}
 	}
 	return ""
@@ -1446,15 +1475,15 @@ func (m *dockerSidecarManager) StartSidecar(ctx context.Context, cfg SidecarConf
 		labels[k] = v
 	}
 
-	resp, err := m.cli.ContainerCreate(ctx,
-		&container.Config{
+	resp, err := m.cli.ContainerCreate(ctx, client.ContainerCreateOptions{
+		Config: &container.Config{
 			Image:    cfg.Image,
 			Cmd:      cfg.Cmd,
 			Hostname: cfg.Hostname,
 			Labels:   labels,
 			Env:      cfg.Env,
 		},
-		&container.HostConfig{
+		HostConfig: &container.HostConfig{
 			Runtime:     m.ociRuntime, // Use same OCI runtime as main container
 			NetworkMode: container.NetworkMode(cfg.NetworkID),
 			Privileged:  cfg.Privileged,
@@ -1463,24 +1492,23 @@ func (m *dockerSidecarManager) StartSidecar(ctx context.Context, cfg SidecarConf
 				Memory: int64(cfg.MemoryMB) * 1024 * 1024, // 0 means no limit
 			},
 		},
-		&network.NetworkingConfig{
+		NetworkingConfig: &network.NetworkingConfig{
 			EndpointsConfig: map[string]*network.EndpointSettings{
 				cfg.NetworkID: {
 					Aliases: []string{cfg.Hostname},
 				},
 			},
 		},
-		nil, // platform
-		cfg.Name,
-	)
+		Name: cfg.Name,
+	})
 	if err != nil {
 		return "", fmt.Errorf("creating sidecar container: %w", err)
 	}
 
 	// Start container
-	if err := m.cli.ContainerStart(ctx, resp.ID, container.StartOptions{}); err != nil {
+	if _, err := m.cli.ContainerStart(ctx, resp.ID, client.ContainerStartOptions{}); err != nil {
 		// Clean up on failure
-		_ = m.cli.ContainerRemove(ctx, resp.ID, container.RemoveOptions{Force: true})
+		_, _ = m.cli.ContainerRemove(ctx, resp.ID, client.ContainerRemoveOptions{Force: true})
 		return "", fmt.Errorf("starting sidecar container: %w", err)
 	}
 
@@ -1489,14 +1517,14 @@ func (m *dockerSidecarManager) StartSidecar(ctx context.Context, cfg SidecarConf
 
 // InspectContainer returns container inspection data.
 func (m *dockerSidecarManager) InspectContainer(ctx context.Context, containerID string) (InspectResponse, error) {
-	inspect, err := m.cli.ContainerInspect(ctx, containerID)
+	inspect, err := m.cli.ContainerInspect(ctx, containerID, client.ContainerInspectOptions{})
 	if err != nil {
 		return InspectResponse{}, fmt.Errorf("inspecting container: %w", err)
 	}
 	// Convert Docker's inspect response to our common type
 	return InspectResponse{
 		State: &State{
-			Running: inspect.State.Running,
+			Running: inspect.Container.State.Running,
 		},
 	}, nil
 }
@@ -1512,7 +1540,7 @@ func (m *dockerSidecarManager) ensureImage(ctx context.Context, imageName string
 	}
 
 	output.PullingImage(imageName)
-	reader, err := m.cli.ImagePull(ctx, imageName, image.PullOptions{})
+	reader, err := m.cli.ImagePull(ctx, imageName, client.ImagePullOptions{})
 	if err != nil {
 		return fmt.Errorf("pulling image %s: %w", imageName, err)
 	}
@@ -1678,16 +1706,16 @@ func (m *dockerBuildManager) buildImageWithEmbeddedBuildKit(ctx context.Context,
 // This is the fallback when BuildKit is not available.
 func (m *dockerBuildManager) buildImageWithLegacyBuilder(ctx context.Context, dockerfile string, tag string, opts BuildOptions) error {
 	// Determine platform based on host architecture
-	platform := "linux/amd64"
+	platform := ocispec.Platform{OS: "linux", Architecture: "amd64"}
 	if goruntime.GOARCH == "arm64" {
-		platform = "linux/arm64"
+		platform.Architecture = "arm64"
 	}
 
 	return m.buildImageWithBuilder(ctx, dockerfile, tag, platform, build.BuilderV1, opts)
 }
 
 // buildImageWithBuilder performs the actual image build with the specified builder.
-func (m *dockerBuildManager) buildImageWithBuilder(ctx context.Context, dockerfile string, tag string, platform string, builderVersion build.BuilderVersion, opts BuildOptions) error {
+func (m *dockerBuildManager) buildImageWithBuilder(ctx context.Context, dockerfile string, tag string, platform ocispec.Platform, builderVersion build.BuilderVersion, opts BuildOptions) error {
 	// Create a tar archive with the Dockerfile
 	var buf bytes.Buffer
 	tw := tar.NewWriter(&buf)
@@ -1727,11 +1755,11 @@ func (m *dockerBuildManager) buildImageWithBuilder(ctx context.Context, dockerfi
 	output.BuildingImage(tag)
 
 	// Build the image
-	resp, err := m.cli.ImageBuild(ctx, &buf, build.ImageBuildOptions{
+	resp, err := m.cli.ImageBuild(ctx, &buf, client.ImageBuildOptions{
 		Tags:       []string{tag},
 		Dockerfile: "Dockerfile",
 		Remove:     true,
-		Platform:   platform,
+		Platforms:  []ocispec.Platform{platform},
 		Version:    builderVersion,
 		NoCache:    opts.NoCache,
 	})
@@ -1825,7 +1853,7 @@ func (m *dockerBuildManager) ensureImage(ctx context.Context, imageName string) 
 	}
 
 	output.PullingImage(imageName)
-	reader, err := m.cli.ImagePull(ctx, imageName, image.PullOptions{})
+	reader, err := m.cli.ImagePull(ctx, imageName, client.ImagePullOptions{})
 	if err != nil {
 		return fmt.Errorf("pulling image %s: %w", imageName, err)
 	}
