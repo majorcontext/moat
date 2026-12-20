@@ -3,6 +3,7 @@ package snapshot
 import (
 	"archive/tar"
 	"compress/gzip"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -241,6 +242,15 @@ func (b *ArchiveBackend) RestoreTo(nativeRef, destPath string) error {
 	}
 	defer gr.Close()
 
+	if mkErr := os.MkdirAll(destPath, 0o755); mkErr != nil {
+		return fmt.Errorf("create destination: %w", mkErr)
+	}
+	root, err := os.OpenRoot(destPath)
+	if err != nil {
+		return fmt.Errorf("open destination: %w", err)
+	}
+	defer root.Close()
+
 	tr := tar.NewReader(gr)
 	fileCount := 0
 	var totalWritten int64
@@ -270,20 +280,28 @@ func (b *ArchiveBackend) RestoreTo(nativeRef, destPath string) error {
 			return fmt.Errorf("invalid path in archive: %s", header.Name)
 		}
 
+		if err := checkNoSymlinkParent(root, relToDestPath); err != nil {
+			return fmt.Errorf("invalid path in archive: %s: %w", header.Name, err)
+		}
+
 		switch header.Typeflag {
 		case tar.TypeDir:
 			//nolint:gosec // G115: Mode is masked to permission bits which fit in uint32
-			if err := os.MkdirAll(targetPath, os.FileMode(header.Mode&0o777)); err != nil {
+			if err := root.MkdirAll(relToDestPath, os.FileMode(header.Mode&0o777)); err != nil {
 				return fmt.Errorf("create directory %s: %w", header.Name, err)
 			}
 		case tar.TypeReg:
 			// Ensure parent directory exists
-			if err := os.MkdirAll(filepath.Dir(targetPath), 0o755); err != nil {
+			if err := root.MkdirAll(filepath.Dir(relToDestPath), 0o755); err != nil {
 				return fmt.Errorf("create parent directory for %s: %w", header.Name, err)
 			}
 
+			if info, lerr := root.Lstat(relToDestPath); lerr == nil && info.Mode()&fs.ModeSymlink != 0 {
+				return fmt.Errorf("invalid path in archive: %s: file entry would write through a symlink", header.Name)
+			}
+
 			//nolint:gosec // G115: Mode is masked to permission bits which fit in uint32
-			f, err := os.OpenFile(targetPath, os.O_CREATE|os.O_RDWR|os.O_TRUNC, os.FileMode(header.Mode&0o777))
+			f, err := root.OpenFile(relToDestPath, os.O_CREATE|os.O_RDWR|os.O_TRUNC, os.FileMode(header.Mode&0o777))
 			if err != nil {
 				return fmt.Errorf("create file %s: %w", header.Name, err)
 			}
@@ -312,7 +330,7 @@ func (b *ArchiveBackend) RestoreTo(nativeRef, destPath string) error {
 			}
 		case tar.TypeSymlink:
 			// Ensure parent directory exists
-			if err := os.MkdirAll(filepath.Dir(targetPath), 0o755); err != nil {
+			if err := root.MkdirAll(filepath.Dir(relToDestPath), 0o755); err != nil {
 				return fmt.Errorf("create parent directory for symlink %s: %w", header.Name, err)
 			}
 
@@ -329,15 +347,15 @@ func (b *ArchiveBackend) RestoreTo(nativeRef, destPath string) error {
 			resolvedTarget = filepath.Clean(resolvedTarget)
 
 			// Verify the resolved target stays within destPath
-			relToDestPath, err := filepath.Rel(destPath, resolvedTarget)
-			if err != nil || strings.HasPrefix(relToDestPath, "..") {
+			relTarget, err := filepath.Rel(destPath, resolvedTarget)
+			if err != nil || strings.HasPrefix(relTarget, "..") {
 				return fmt.Errorf("invalid symlink in archive: target escapes destination: %s -> %s", header.Name, header.Linkname)
 			}
 
 			// Remove existing file/symlink if present
-			os.Remove(targetPath)
+			_ = root.Remove(relToDestPath)
 
-			if err := os.Symlink(header.Linkname, targetPath); err != nil {
+			if err := root.Symlink(header.Linkname, relToDestPath); err != nil {
 				return fmt.Errorf("create symlink %s: %w", header.Name, err)
 			}
 		default:
@@ -346,6 +364,28 @@ func (b *ArchiveBackend) RestoreTo(nativeRef, destPath string) error {
 		}
 	}
 
+	return nil
+}
+
+func checkNoSymlinkParent(root *os.Root, rel string) error {
+	parts := strings.Split(filepath.Dir(rel), string(filepath.Separator))
+	prefix := ""
+	for _, part := range parts {
+		if part == "." || part == "" {
+			continue
+		}
+		prefix = filepath.Join(prefix, part)
+		info, err := root.Lstat(prefix)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if info.Mode()&fs.ModeSymlink != 0 {
+			return fmt.Errorf("parent %s is a symlink", prefix)
+		}
+	}
 	return nil
 }
 
