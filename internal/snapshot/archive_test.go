@@ -920,3 +920,98 @@ func TestArchiveBackendLimitsExist(t *testing.T) {
 		t.Error("maxArchiveTotalSize should be >= maxArchiveFileSize")
 	}
 }
+
+func TestArchiveBackendRestoreRejectsSymlinkChainEscape(t *testing.T) {
+	base := t.TempDir()
+	dest := filepath.Join(base, "outer", "dest")
+	if err := os.MkdirAll(dest, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	archivePath := filepath.Join(t.TempDir(), "chain.tar.gz")
+	f, err := os.Create(archivePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gw := gzip.NewWriter(f)
+	tw := tar.NewWriter(gw)
+	content := []byte("escaped")
+	for _, h := range []*tar.Header{
+		{Name: "a/b/", Mode: 0o755, Typeflag: tar.TypeDir},
+		{Name: "a/b/l1", Linkname: "../..", Mode: 0o777, Typeflag: tar.TypeSymlink},
+		{Name: "a/b/l1/l2", Linkname: "../..", Mode: 0o777, Typeflag: tar.TypeSymlink},
+		{Name: "a/b/l1/l2/escaped.txt", Mode: 0o644, Size: int64(len(content)), Typeflag: tar.TypeReg},
+	} {
+		if err := tw.WriteHeader(h); err != nil {
+			t.Fatal(err)
+		}
+		if h.Typeflag == tar.TypeReg {
+			if _, err := tw.Write(content); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := gw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	backend := NewArchiveBackend(t.TempDir(), ArchiveOptions{})
+	if err := backend.RestoreTo(archivePath, dest); err == nil || !strings.Contains(err.Error(), "is a symlink") {
+		t.Errorf("RestoreTo error = %v, want symlink-parent refusal", err)
+	}
+	if _, err := os.Lstat(filepath.Join(base, "escaped.txt")); !os.IsNotExist(err) {
+		t.Errorf("file written outside the destination: Lstat err = %v", err)
+	}
+}
+
+func TestArchiveBackendRestoreRejectsFileThroughSymlink(t *testing.T) {
+	base := t.TempDir()
+	dest := filepath.Join(base, "outer", "dest")
+	if err := os.MkdirAll(dest, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	archivePath := filepath.Join(t.TempDir(), "through.tar.gz")
+	f, err := os.Create(archivePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gw := gzip.NewWriter(f)
+	tw := tar.NewWriter(gw)
+	content := []byte("escaped")
+	for _, h := range []*tar.Header{
+		{Name: "s", Linkname: ".", Mode: 0o777, Typeflag: tar.TypeSymlink},
+		{Name: "t", Linkname: "s/s/../../escaped.txt", Mode: 0o777, Typeflag: tar.TypeSymlink},
+		{Name: "t", Mode: 0o644, Size: int64(len(content)), Typeflag: tar.TypeReg},
+	} {
+		if err := tw.WriteHeader(h); err != nil {
+			t.Fatal(err)
+		}
+		if h.Typeflag == tar.TypeReg {
+			if _, err := tw.Write(content); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := gw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	backend := NewArchiveBackend(t.TempDir(), ArchiveOptions{})
+	if err := backend.RestoreTo(archivePath, dest); err == nil || !strings.Contains(err.Error(), "through a symlink") {
+		t.Errorf("RestoreTo error = %v, want write-through-symlink refusal", err)
+	}
+	if _, err := os.Lstat(filepath.Join(base, "outer", "escaped.txt")); !os.IsNotExist(err) {
+		t.Errorf("file written outside the destination: Lstat err = %v", err)
+	}
+}

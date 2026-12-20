@@ -14,6 +14,7 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 - Upgrade dependencies to clear 18 security advisories — `containerd/v2` (→2.2.10), `go-git/v5` (→5.19.2), `go-billy/v5` (→5.9.0), `moby/buildkit` (→0.31.1), and `golang.org/x/image` (→0.41.0). No user action required. Five `docker/docker` advisories remain open because no upstream fix exists. ([#529](https://github.com/majorcontext/moat/pull/529))
 - Replace the `github.com/docker/docker` client with the `github.com/moby/moby/client` and `github.com/moby/moby/api` modules, which clears the five open `docker/docker` advisories. No user action required for Docker Engine 19.03 (API 1.40) or newer; older engines are no longer supported. ([#530](https://github.com/majorcontext/moat/pull/530))
+- Fix snapshot restore writing outside the destination — previously, an archive could chain symlinks (for example `a/b/l1 -> ../..` and then `a/b/l1/l2 -> ../..`) whose targets each passed the per-link check, and then write a file through them to a path outside the restore directory. A workspace symlink created by an agent could reach a snapshot this way. Restore now refuses any entry below a symlink and any file entry whose path is already a symlink, and it writes through `os.Root`. Snapshots that moat creates never contain such entries, so no user action is required. ([#531](https://github.com/majorcontext/moat/pull/531))
 
 ## v0.11.1 — 2026-12-09
 
