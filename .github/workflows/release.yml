@@ -1,36 +1,106 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release from main (for example v1.2.3)"
+        required: true
+        type: string
 
 permissions:
   contents: read
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     name: Release
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GITHUB_HOST_KEY: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+    defaults:
+      run:
+        shell: bash
     steps:
+      - name: Check version
+        run: |
+          if [[ ! "$VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::The version input must look like v1.2.3"
+            exit 1
+          fi
+
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-          cache: true
+          cache: false
+
+      - name: Write Homebrew tap key
+        env:
+          HOMEBREW_TAP_DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+        run: |
+          if [[ -z "$HOMEBREW_TAP_DEPLOY_KEY" ]]; then
+            echo "::error::Set the HOMEBREW_TAP_DEPLOY_KEY secret in the release environment"
+            exit 1
+          fi
+          mkdir -m 700 "$RUNNER_TEMP/tap-ssh"
+          (umask 077; printf '%s\n' "$HOMEBREW_TAP_DEPLOY_KEY" > "$RUNNER_TEMP/tap-ssh/key")
+          printf '%s\n' "$GITHUB_HOST_KEY" > "$RUNNER_TEMP/tap-ssh/known_hosts"
+
+      - name: Push release tag
+        env:
+          RELEASE_DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
+        run: |
+          commit=$(git rev-parse HEAD)
+          refs=$(git ls-remote origin "refs/tags/$VERSION" "refs/tags/$VERSION^{}")
+          if [[ -n "$refs" ]]; then
+            tagged=$(tail -n 1 <<< "$refs" | cut -f 1)
+            if [[ "$tagged" != "$commit" ]]; then
+              echo "::error::Tag $VERSION already exists on $tagged, not on $commit"
+              exit 1
+            fi
+            echo "Tag $VERSION already exists on $commit"
+            exit 0
+          fi
+
+          if [[ -z "$RELEASE_DEPLOY_KEY" ]]; then
+            echo "::error::Set the RELEASE_DEPLOY_KEY secret in the release environment"
+            exit 1
+          fi
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          (umask 077; printf '%s\n' "$RELEASE_DEPLOY_KEY" > "$ssh_dir/key")
+          printf '%s\n' "$GITHUB_HOST_KEY" > "$ssh_dir/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $ssh_dir/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ssh_dir/known_hosts -F /dev/null"
+
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            tag -a "$VERSION" -m "$VERSION" "$commit"
+          git push "git@github.com:$GITHUB_REPOSITORY.git" "refs/tags/$VERSION"
 
       - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@v7
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          version: "~> v2"
+          version: v2.20.6
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          GORELEASER_CURRENT_TAG: ${{ inputs.version }}
+          HOMEBREW_TAP_SSH_DIR: ${{ runner.temp }}/tap-ssh
 
+      - name: Remove Homebrew tap key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/tap-ssh"

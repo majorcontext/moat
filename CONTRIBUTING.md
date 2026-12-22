@@ -170,3 +170,12 @@ Key points:
       secrets.jsonl        # Resolved secret names (not values)
       audit.db             # Tamper-proof audit database
 ```
+
+## Releasing
+
+1. Merge a pull request that adds the `CHANGELOG.md` entry for the version to `main`.
+2. Run the **Release** workflow on `main`: `gh workflow run release.yml --ref main -f version=vX.Y.Z`.
+
+The workflow accepts `vMAJOR.MINOR.PATCH` only, creates the tag on the `main` commit it runs from, and publishes the GitHub release and the Homebrew formula. Do not push `v*` tags by hand; a pushed tag does not start a release.
+
+If a release fails after the tag exists, re-run the failed workflow run. A re-run uses the same commit, so it continues with the existing tag. A new run fails once `main` has moved past the tagged commit. A re-run replaces the archives of a published release, so do not re-run a release that succeeded.
