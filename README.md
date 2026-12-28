@@ -240,4 +240,4 @@ Part of [Major Context](https://majorcontext.com).
 
 **Moat** · [Keep](https://github.com/majorcontext/keep) · [Gatekeeper](https://github.com/majorcontext/gatekeeper) · [Bailey](https://github.com/majorcontext/bailey) · [Harness](https://github.com/majorcontext/harness)
 
-MIT licensed. See [LICENSE](LICENSE).
+MIT licensed. See [LICENSE](LICENSE), and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for code from other projects.
