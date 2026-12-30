@@ -12,6 +12,7 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 ### Security
 
+- Upgrade `golang.org/x/net` to 0.64.0 to clear GO-2026-7051, excessive CPU use in IDNA processing that `govulncheck` reports moat calls. No user action required. ([#536](https://github.com/majorcontext/moat/pull/536))
 - Upgrade the OpenTelemetry Go modules to 1.48.0 to clear GHSA-49pp-h3pg-v763 in `otlptrace`. Moat does not create the affected exporter, so no user action is required. ([#535](https://github.com/majorcontext/moat/pull/535))
 - Upgrade dependencies to clear 18 security advisories — `containerd/v2` (→2.2.10), `go-git/v5` (→5.19.2), `go-billy/v5` (→5.9.0), `moby/buildkit` (→0.31.1), and `golang.org/x/image` (→0.41.0). No user action required. Five `docker/docker` advisories remain open because no upstream fix exists. ([#529](https://github.com/majorcontext/moat/pull/529))
 - Replace the `github.com/docker/docker` client with the `github.com/moby/moby/client` and `github.com/moby/moby/api` modules, which clears the five open `docker/docker` advisories. No user action required for Docker Engine 19.03 (API 1.40) or newer; older engines are no longer supported. ([#530](https://github.com/majorcontext/moat/pull/530))
