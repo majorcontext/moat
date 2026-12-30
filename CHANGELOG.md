@@ -12,6 +12,7 @@ Moat is pre-1.0. The CLI interface and `moat.yaml` schema may change between min
 
 ### Security
 
+- Require Go 1.27.5, which clears six standard-library vulnerabilities that `govulncheck` reports moat calls (GO-2026-7037, 7038, 7039, 7049, 7051, 7052). If you build from source with `GOTOOLCHAIN=local`, install Go 1.27.5 or newer. ([#537](https://github.com/majorcontext/moat/pull/537))
 - Upgrade `golang.org/x/net` to 0.64.0 to clear GO-2026-7051, excessive CPU use in IDNA processing that `govulncheck` reports moat calls. No user action required. ([#536](https://github.com/majorcontext/moat/pull/536))
 - Upgrade the OpenTelemetry Go modules to 1.48.0 to clear GHSA-49pp-h3pg-v763 in `otlptrace`. Moat does not create the affected exporter, so no user action is required. ([#535](https://github.com/majorcontext/moat/pull/535))
 - Upgrade dependencies to clear 18 security advisories — `containerd/v2` (→2.2.10), `go-git/v5` (→5.19.2), `go-billy/v5` (→5.9.0), `moby/buildkit` (→0.31.1), and `golang.org/x/image` (→0.41.0). No user action required. Five `docker/docker` advisories remain open because no upstream fix exists. ([#529](https://github.com/majorcontext/moat/pull/529))
